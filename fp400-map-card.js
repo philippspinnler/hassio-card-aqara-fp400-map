@@ -805,7 +805,7 @@ export class Fp400MapCard extends Base {
         this._why = "";
         this._unsub = null;
         this._subscribing = false;
-        this._edit = null; // the zone editor's state while it is open
+        this._edit = null; // the selected item; `drawing` while its shape is being edited
         this._panel = null; // the settings panel's state while it is open
         this._pop = null; // the popover of a clicked dot
         this._busy = null; // whichever of those three is waiting for the sensor to confirm a write (one at a time)
@@ -1495,7 +1495,7 @@ export class Fp400MapCard extends Base {
 
     /* ── Zoom and pan ─────────────────────────────────────────────────────────────────────────────────────
      * Ctrl or ⌘ with the wheel, or a pinch, zooms (1x to 8x, about the pointer); a plain wheel scrolls the page past the
-     * whole map and zooms once it is zoomed in. Dragging pans while zoomed in, except in the editor, where dragging draws
+     * whole map and zooms once it is zoomed in. Dragging pans while zoomed in, except while drawing, where dragging draws
      * (a pinch still zooms there). A double-click or the Fit button shows the whole map again. */
 
     _zoom() {
@@ -2149,9 +2149,8 @@ export class Fp400MapCard extends Base {
         }
         const e = this._edit;
         if (!e) return;
-        const discardOk = () => !this._editDirty() || confirm("Discard the unsaved changes?");
         if (action === "close") {
-            if (!discardOk()) return;
+            if (this._editDirty() && !confirm("Discard the unsaved changes?")) return;
             this._closeEditor();
             return this._redrawEdit();
         }
