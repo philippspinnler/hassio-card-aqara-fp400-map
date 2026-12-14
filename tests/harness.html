@@ -325,7 +325,7 @@ async function zonesScenario(card) {
     check("Asked for the zone list once, for both admin cards", gets.length === 1, `${gets.length} reads`);
     check("Edit zones shown once the list is known", Boolean(card.shadowRoot.querySelector('.actions [data-action="open"]')));
     check("No Edit zones in the reduced view", !cards[2].card.shadowRoot.querySelector('[data-action="open"]'));
-    check("The footnote names the card version", /Card \d+\.\d+\.\d+\.$/.test(card.shadowRoot.querySelector(".note").textContent));
+    check("The footnote names the card version", /Card \d+\.\d+\.\d+$/.test(card.shadowRoot.querySelector(".note").textContent));
     card.shadowRoot.querySelector('.actions [data-action="open"]')?.click();
     check("The editor opens on a new zone 1", card._edit?.id === 1 && card._edit.isNew);
     document.getElementById("result").textContent = results.join("\n");
@@ -534,7 +534,7 @@ async function softwareScenario(card) {
     const drawn = t.root.querySelectorAll(".soft .sz");
     check("The zone is drawn on the map, filled while someone is in it", drawn.length === 1 && drawn[0].classList.contains("occ") && /1 counted/.test(drawn[0].textContent), drawn[0]?.textContent);
     check("…and listed with its count and activity", /Software zones.*Desk1 person, (moving|still)/.test($(".rows").textContent), $(".rows").textContent);
-    check("…and in the legend", /software zone/.test($(".legend").textContent));
+    check("…and in the legend", /Software zone/.test($(".legend").textContent));
     sticky.software_zone_3_config = JSON.stringify({name: "Walkway", x_min: -60, x_max: 40, y_min: 200, y_max: 380, absence_timeout: 3, rotation: 20});
     emitState();
     await wait(50);
