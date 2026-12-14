@@ -766,12 +766,12 @@ const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
 export class Fp400MapCard extends Base {
     /** Home Assistant's card editor: the fields worth trying with the preview next to them; the rest stays in YAML. */
     static getConfigForm() {
-        const labels = {title: "Title", topic: "Zigbee2MQTT topic of the sensor", rotation: "Turn the map", mirror: "Mirror left and right"};
+        const labels = {title: "Title", topic: "Zigbee2MQTT topic of the sensor", rotation: "Turn the map clockwise", mirror: "Mirror left and right"};
         return {
             schema: [
                 {name: "title", selector: {text: {}}},
                 {name: "topic", selector: {text: {}}},
-                {name: "rotation", selector: {number: {min: -180, max: 180, step: 5, mode: "slider", unit_of_measurement: "°"}}},
+                {name: "rotation", selector: {number: {min: -180, max: 180, step: 1, mode: "box", unit_of_measurement: "°"}}}, // a slider would show an unset rotation at -180
                 {name: "mirror", selector: {boolean: {}}},
             ],
             computeLabel: (field) => labels[field.name],
