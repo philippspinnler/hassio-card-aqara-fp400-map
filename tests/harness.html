@@ -33,6 +33,14 @@
 import {cellsAround, inSoftwareZone, parseSoftwareZone, viewTransform} from "../fp400-map-card.js";
 
 const params = new URLSearchParams(location.search);
+// An item is first selected, then drawn on: these get a card to the drawing a step needs.
+const draw = (card) => {
+    if (card._edit && !card._edit.drawing) card.shadowRoot.querySelector('.editor [data-action="draw"]').click();
+};
+const firstZone = (card) => {
+    card.shadowRoot.querySelector('.rows [data-action="select"]').click();
+    draw(card);
+};
 const fixtures = await (await fetch(`./fixtures/${params.get("fixtures") || "payloads"}.json`)).json();
 const config = await (await fetch(`../examples/${params.get("config") || "lounge"}.json`)).json();
 const stop = params.has("frame") ? Number(params.get("frame")) : null;
@@ -265,10 +273,12 @@ async function areasScenario(card) {
     const reducedRows = cards[2].card.shadowRoot.querySelector(".rows").textContent;
     check("The reduced view draws no zone outlines (the zone list has no entity)", cards[2].card.shadowRoot.querySelectorAll(".zones .zone").length === 0);
     check("…and lists the three named zones, not the empty endpoints", /Table/.test(reducedRows) && /Sofa/.test(reducedRows) && /Armchair/.test(reducedRows) && !/Zone 4/.test(reducedRows), reducedRows);
-    click('.actions [data-action="open"]');
-    check("The editor opens on zones, with the three areas as layers", card._edit.layer === "zone" && root.querySelectorAll('.tabs [data-action="layer"]').length === 4);
+    firstZone(card);
+    check("A zone opens from the list, and the three areas are listed too", card._edit.layer === "zone" && root.querySelectorAll('.rows [data-action="layer"]').length === 3);
 
     click('[data-action="layer"][data-layer="entry"]');
+    check("An area is selected first: the map takes no taps yet", !card._edit.drawing && !card._el.svg.classList.contains("editing"));
+    draw(card);
     check("Entrances open with the sensor's 5 cells", card._edit.layer === "entry" && count() === 5, `${count()}`);
     check("The saved entrances are hidden while the draft is shown", card._el.svg.classList.contains("editing-entry"));
     tap(1, 3);
@@ -279,6 +289,7 @@ async function areasScenario(card) {
     check("…and is confirmed by the sensor's mask", /Entrances saved/.test(message()) && count() === 4, message());
 
     click('[data-action="layer"][data-layer="edge"]');
+    draw(card);
     check("The monitored area opens as the 81 watched cells", card._edit.layer === "edge" && count() === 81, `${count()}`);
     click('[data-action="fit"]');
     check("Fit to room gives the same 81 cells, so there is nothing to save", count() === 81 && $('[data-action="save"]').disabled);
@@ -287,19 +298,21 @@ async function areasScenario(card) {
     await wait(600);
     const edge = sets().at(-1);
     check("Saving sends edge_mask_hex with the removed cell now ignored", edge.edge_mask_hex === "e00fe10fe00fe00fe00fe00fe00fe00fe00fffffffffffffffffffffffffffffffffffffffffffff", JSON.stringify(edge));
-    check("…and is confirmed", /Monitored area saved/.test(message()) && count() === 80, message());
+    check("…and is confirmed, back in the selected state", /Monitored area saved/.test(message()) && count() === 80 && !card._edit.drawing, message());
+    draw(card);
     card._edit.draft = new Uint8Array(320);
     card._drawEditor();
     check("An empty monitored area cannot be saved", $('[data-action="save"]').disabled && /ignore the whole room/.test($(".editor").textContent));
     click('[data-action="revert"]');
 
     click('[data-action="layer"][data-layer="interference"]');
+    draw(card);
     tap(6, 6);
     click('[data-action="save"]');
     await wait(600);
     check("Interference saves and is confirmed", "interference_mask_hex" in sets().at(-1) && /Interference saved/.test(message()), message());
     click('[data-action="close"]');
-    check("Done closes the editor and shows the areas again", !card._edit && !card._el.svg.classList.contains("editing-interference"));
+    check("Close lets the selection go and shows the areas again", !card._edit && !card._el.svg.classList.contains("editing-interference"));
 
     const leaving = structuredClone(current);
     leaving.targets = [{id: 1, x: -120, y: 330, zone: 0, speed: 0, leaving: true}];
@@ -309,8 +322,8 @@ async function areasScenario(card) {
     document.getElementById("result").textContent = results.join("\n");
     // &stay=LAYER leaves that layer open for a screenshot.
     if (params.get("stay")) {
-        click('.actions [data-action="open"]');
         click(`[data-action="layer"][data-layer="${params.get("stay")}"]`);
+        draw(card);
     }
 }
 window.__done = true;
@@ -323,11 +336,11 @@ async function zonesScenario(card) {
     const gets = published.filter((p) => p.topic === `${config.topic}/get` && "native_zones" in JSON.parse(p.payload));
     check("The fixture has no zone list", !("native_zones" in fixtures[start].payload));
     check("Asked for the zone list once, for both admin cards", gets.length === 1, `${gets.length} reads`);
-    check("Edit zones shown once the list is known", Boolean(card.shadowRoot.querySelector('.actions [data-action="open"]')));
-    check("No Edit zones in the reduced view", !cards[2].card.shadowRoot.querySelector('[data-action="open"]'));
+    check("New zone offered once the list is known", Boolean(card.shadowRoot.querySelector('.rows [data-action="new"]')));
+    check("No New zone in the reduced view", !cards[2].card.shadowRoot.querySelector('[data-action="new"]'));
     check("The footnote names the card version", /Card \d+\.\d+\.\d+$/.test(card.shadowRoot.querySelector(".note").textContent));
-    card.shadowRoot.querySelector('.actions [data-action="open"]')?.click();
-    check("The editor opens on a new zone 1", card._edit?.id === 1 && card._edit.isNew);
+    card.shadowRoot.querySelector('.rows [data-action="new"]')?.click();
+    check("New zone opens zone 1, ready to draw", card._edit?.id === 1 && card._edit.isNew && card._edit.drawing);
     document.getElementById("result").textContent = results.join("\n");
 }
 
@@ -355,10 +368,16 @@ async function editScenario(card) {
     window.confirm = () => true;
     const original = structuredClone(current.native_zones);
 
-    check("Edit button shown to an admin in the live view", Boolean($('.actions [data-action="open"]')));
-    check("No Edit button in the reduced view", !cards[2].card.shadowRoot.querySelector('[data-action="open"]'));
-    click('.actions [data-action="open"]');
-    check("Editor opens on the first zone (Table)", card._edit?.id === 1 && $(".rows .item.sel .nm")?.textContent === "Table");
+    check("Zones can be selected by an admin in the live view", Boolean($('.rows button[data-action="select"]')));
+    check("Nothing to select in the reduced view", !cards[2].card.shadowRoot.querySelector("button[data-action]"));
+    click('.rows [data-action="select"]');
+    check("Selecting opens the first zone (Table) without drawing", card._edit?.id === 1 && !card._edit.drawing && $(".rows .item.sel .nm")?.textContent === "Table" && Boolean(root.querySelector(".zones .zone.sel")));
+    drag([9, 7], [9, 7]);
+    check("A tap beside the zones lets the selection go and changes nothing", !card._edit);
+    const cell = card._zones()[0].bits.indexOf(1);
+    drag([Math.floor(cell / 16), cell % 16], [Math.floor(cell / 16), cell % 16]);
+    check("A tap on a zone selects it", card._edit?.id === 1 && !card._edit.drawing);
+    draw(card);
     check("The edited zone's outline is replaced by the draft", !root.querySelector(".zones .zone text")?.textContent.startsWith("Table"));
 
     click('[data-action="new"]');
@@ -370,13 +389,14 @@ async function editScenario(card) {
     check("Dragging a rectangle fills its cells", card._edit.draft.reduce((n, b) => n + b, 0) === 4 && [...card._edit.draft.keys()].filter((i) => card._edit.draft[i]).join() === "41,42,57,58");
     check("A 4th zone says it is read once a minute", /pushes changes for at most 3 zones/.test($(".editor").textContent));
     click('[data-action="save"]');
-    check("Saving shows progress and locks the editor", message().startsWith("Creating") && $('[data-action="close"]').disabled);
+    check("Saving shows progress and locks the editor", message().startsWith("Creating") && $('[data-action="revert"]').disabled);
     await wait(250);
     check("An intermediate publish without the zone does not count as confirmed", card._edit.pending !== null);
     await wait(400);
     check("Create sends native_zone with the drawn cells", sets().at(-1) === JSON.stringify({native_zone: {zone_id: 4, mask_hex: a}}));
     check("Confirmed when the sensor's list has exactly those cells", zoneHex(4) === a && !card._edit.pending && /created/.test(message()), message());
-    check("The new zone is now an existing one", card._edit.id === 4 && !card._edit.isNew);
+    check("The new zone is now an existing one, selected", card._edit.id === 4 && !card._edit.isNew && !card._edit.drawing);
+    draw(card);
 
     drag([6, 9], [6, 9]); // one cell, which is Armchair's
     check("A tap toggles one cell", card._edit.draft[6 * 16 + 9] === 1);
@@ -402,6 +422,7 @@ async function editScenario(card) {
     check("Absence timeout is written to the zone's endpoint and confirmed", sets().at(-1) === JSON.stringify({absence_timeout_6: 45}) && /45 s/.test(message()), message());
 
     window.__failNext = "The sensor answered updateZone with status 0x87";
+    draw(card);
     drag([2, 9], [2, 9]);
     click('[data-action="save"]');
     await wait(400);
@@ -411,7 +432,7 @@ async function editScenario(card) {
 
     click('[data-action="delete"]');
     await wait(400);
-    check("Delete sends native_zone_remove and is confirmed", sets().at(-1) === JSON.stringify({native_zone_remove: 4}) && !zoneHex(4) && /removed/.test(message()), message());
+    check("Delete sends native_zone_remove and is confirmed", sets().at(-1) === JSON.stringify({native_zone_remove: 4}) && !zoneHex(4) && !card._edit);
     check("Zones 1-3 are untouched", JSON.stringify(current.native_zones) === JSON.stringify(original));
 
     // Leave a draft on screen for the screenshot: a new zone by the window, sharing a cell with Armchair.
@@ -492,10 +513,9 @@ async function softwareScenario(card) {
     const t = kit(card);
     const {check, $, click} = t;
     await wait(200);
-    click('.actions [data-action="open"]');
-    check("Software zones is an editor layer when the device publishes them", Boolean($('[data-action="layer"][data-layer="software"]')) && t.root.querySelectorAll('.tabs [data-action="layer"]').length === 5);
-    click('[data-action="layer"][data-layer="software"]');
-    check("Without zones it opens a new zone 1, nothing to save yet", card._edit.layer === "software" && card._edit.id === 1 && card._edit.isNew && $('[data-action="save"]').disabled);
+    check("Software zones have their own list when the device publishes them", Boolean($('.rows [data-action="soft-new"]')));
+    click('[data-action="soft-new"]');
+    check("New zone opens zone 1, nothing to save yet", card._edit.layer === "software" && card._edit.id === 1 && card._edit.isNew && $('[data-action="save"]').disabled);
     t.drag(t.at(83, 122), t.at(183, 228));
     check("Dragging draws a rectangle in 10 cm steps", JSON.stringify(card._edit.sz) === JSON.stringify({x_min: 80, x_max: 180, y_min: 120, y_max: 230}), JSON.stringify(card._edit.sz));
     check("The draft is drawn on the map", card._el.edit.querySelectorAll(".drafto").length === 1);
@@ -505,7 +525,7 @@ async function softwareScenario(card) {
     check("An absence timeout over 300 s cannot be saved", $('[data-action="save"]').disabled && /0 to 300/.test($(".editor").textContent));
     t.input('input[data-sz="timeout"]', "5");
     click('[data-action="save"]');
-    check("Saving shows progress and locks the editor", /Creating Desk/.test(t.msg()) && $('[data-action="close"]').disabled, t.msg());
+    check("Saving shows progress and locks the editor", /Creating Desk/.test(t.msg()) && $('[data-action="revert"]').disabled, t.msg());
     await wait(400);
     const desk = {name: "Desk", x_min: 80, x_max: 180, y_min: 120, y_max: 230, absence_timeout: 5};
     check("Create sends software_zone_1_config as a JSON string", t.sets().at(-1).software_zone_1_config === JSON.stringify(desk), JSON.stringify(t.sets().at(-1)));
@@ -528,8 +548,7 @@ async function softwareScenario(card) {
     check("Saving again renames it", JSON.parse(sticky.software_zone_2_config).name === "Reading nook" && /Reading nook saved/.test(t.msg()), t.msg());
     click('[data-action="delete"]');
     await wait(400);
-    check("Delete sends clear and is confirmed", t.sets().at(-1).software_zone_2_config === "clear" && sticky.software_zone_2_config === "clear" && /removed/.test(t.msg()) && card._edit.id === 1, t.msg());
-    click('[data-action="close"]');
+    check("Delete sends clear and is confirmed", t.sets().at(-1).software_zone_2_config === "clear" && sticky.software_zone_2_config === "clear" && !card._edit);
 
     const drawn = t.root.querySelectorAll(".soft .sz");
     check("The zone is drawn on the map, filled while someone is in it", drawn.length === 1 && drawn[0].classList.contains("occ") && /1 counted/.test(drawn[0].textContent), drawn[0]?.textContent);
@@ -550,8 +569,6 @@ async function softwareScenario(card) {
     check("The reduced view draws them from their entities", cards[2].card.shadowRoot.querySelectorAll(".soft .sz").length === 2 && /Desk/.test(cards[2].card.shadowRoot.querySelector(".rows").textContent));
     t.report();
     if (params.get("stay") === "software") {
-        click('.actions [data-action="open"]');
-        click('[data-action="layer"][data-layer="software"]');
         click('[data-action="soft-new"]');
         t.drag(t.at(-140, 380), t.at(-60, 480));
         t.input('input[data-sz="name"]', "Plant");
@@ -563,12 +580,12 @@ async function settingsScenario(card) {
     const t = kit(card);
     const {check, $, click} = t;
     await wait(200);
-    check("Settings sits next to Edit zones and areas", Boolean($('.actions [data-action="settings"]')) && Boolean($('.actions [data-action="open"]')));
+    check("Settings is in the header", Boolean($('.actions [data-action="settings"]')));
     check("No Settings in the reduced view", !cards[2].card.shadowRoot.querySelector('[data-action="settings"]'));
     click('.actions [data-action="settings"]');
     const controls = [...t.root.querySelectorAll(".editor [data-config]")].map((n) => n.dataset.config);
     check("One control per setting the device publishes (14)", controls.length === 14, controls.join());
-    check("The panel takes the buttons' place", !$('.actions [data-action="open"]'));
+    check("The dialog opens over the card; the header stays", !card._el.dialog.hidden && Boolean($('.actions [data-action="settings"]')));
     const choose = (key, value) => {
         const n = $(`[data-config="${key}"]`);
         n.value = value;
@@ -604,9 +621,9 @@ async function settingsScenario(card) {
     // Nothing comes back for it: without an error within 5 s the start counts as sent.
     await wait(5000);
     check("…and counts as sent after 5 s without an error", /Sent\. The sensor reports no progress/.test(t.msg()), t.msg());
-    check("Restore status is shown, read-only", /RestoreStatusok/.test($(".editor").textContent.replace(/\s+/g, "")) && !$('[data-config="restore_status"]'));
+    check("Restore status is shown, read-only", /RestoreStatusok/.test($(".dialog").textContent.replace(/\s+/g, "")) && !$('[data-config="restore_status"]'));
     click('[data-action="close-settings"]');
-    check("Done closes the panel", !$(".editor .panel") && Boolean($('.actions [data-action="settings"]')));
+    check("Close closes the dialog", !$(".editor .panel") && card._el.dialog.hidden);
     t.report();
     if (params.get("stay") === "settings") click('.actions [data-action="settings"]');
 }
@@ -639,8 +656,11 @@ async function dotScenario(card) {
     const hex = t.sets().at(-1).interference_mask_hex || "";
     const bits = hex.match(/../g)?.flatMap((b) => [...Number.parseInt(b, 16).toString(2).padStart(8, "0")].map(Number)) || [];
     check("…saved as interference cells and confirmed", around.every((i) => bits[i] === 1) && /Interference saved/.test(t.msg()), t.msg());
+    check("After the save the area is selected, not drawn on", card._edit?.layer === "interference" && !card._edit.drawing);
+    draw(card);
     t.tap(t.dot(target.id));
-    check("While editing, a click on a dot draws instead of opening the popover", pop.hidden);
+    check("While drawing, a click on a dot draws instead of opening the popover", pop.hidden);
+    click('[data-action="revert"]');
     click('[data-action="close"]');
 
     t.tap(t.dot(target.id));
