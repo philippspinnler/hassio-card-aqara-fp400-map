@@ -718,8 +718,7 @@ svg.sel-entry .entry, svg.sel-interference .intf { fill: var(--fp-accent); fill-
 .editor .bar .dirty { margin-right: auto; font-size: 12px; color: var(--fp-ink2); }
 .editor { font-size: 13px; line-height: 18px; color: var(--fp-ink); border-top: 1px solid var(--fp-grid); padding-top: 12px; }
 .editor .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.editor .bar + .bar, .editor .msg, .editor .warn, .editor .hint, .editor .hint + .bar { margin-top: 12px; }
-.editor > .hint:first-child { margin-top: 0; }
+.side .editor:not(:empty), .panel { display: flex; flex-direction: column; gap: 12px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--fp-grid); background: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s cubic-bezier(.22, 1, .36, 1), border-color .15s cubic-bezier(.22, 1, .36, 1), transform .15s cubic-bezier(.22, 1, .36, 1); }
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-ink) 11%, transparent); }
 .btn:focus-visible, .item:focus-visible, .editor input:focus-visible, .editor select:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
@@ -729,13 +728,11 @@ svg.sel-entry .entry, svg.sel-interference .intf { fill: var(--fp-accent); fill-
 .btn:active:not(:disabled) { transform: scale(.98); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn ha-icon { --mdc-icon-size: 18px; display: inline-flex; }
-.editor label { color: var(--fp-ink2); display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
 .editor select, .editor input { box-sizing: border-box; min-height: 36px; padding: 6px 12px; border: 1px solid var(--fp-grid); border-radius: 8px; background-color: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; transition: border-color .15s cubic-bezier(.22, 1, .36, 1); }
 .editor select:hover:not(:disabled), .editor input:hover:not(:disabled) { border-color: color-mix(in srgb, var(--fp-ink) 35%, transparent); }
 .editor select { appearance: none; -webkit-appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 12px; cursor: pointer; }
 .editor select:disabled, .editor input:disabled { opacity: .5; cursor: default; }
 .editor input { width: 72px; }
-.editor input.name { width: 152px; }
 .editor input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; background-color: color-mix(in srgb, var(--fp-ink) 28%, transparent); cursor: pointer; transition: background-color .15s cubic-bezier(.22, 1, .36, 1); }
 .editor input[type="checkbox"]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s cubic-bezier(.22, 1, .36, 1); }
 .editor input[type="checkbox"]:checked { background-color: var(--fp-accent); }
@@ -765,17 +762,15 @@ svg text.tagt { stroke: none; fill: var(--fp-ink); }
 .pop .sub, .pop .hint { color: var(--fp-ink2); font-size: 12px; line-height: 16px; }
 .pop .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pop .msg { font-size: 12px; line-height: 16px; margin-top: 8px; }
-.form { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 4px 16px; align-items: center; margin-top: 12px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 4px 16px; align-items: center; }
 .form .k { color: var(--fp-ink); }
 .form .v { color: var(--fp-ink2); display: flex; gap: 8px; align-items: center; min-height: 40px; }
-.form .v select, .form .v input[type="number"] { flex: 1 1 0; width: auto; min-width: 0; }
+.form .v select, .form .v input[type="number"], .form .v input[type="text"] { flex: 1 1 0; width: auto; min-width: 0; }
 .form .v:has(input[type="checkbox"]) { justify-content: flex-end; }
 .form .v .hint { white-space: nowrap; }
 .form .sh { grid-column: 1 / -1; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--fp-grid); font-size: 12px; font-weight: 500; color: var(--fp-ink2); }
 .form .sh:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .form .wide { grid-column: 1 / -1; }
-.editor .form .hint, .editor .bar .hint { margin-top: 0; }
-.panel > .bar { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .btn, .rows button.item, .editor select, .editor input, .editor input[type="checkbox"]::before { transition: none; } }
 `;
 
@@ -1997,8 +1992,8 @@ export class Fp400MapCard extends Base {
         return (
             this._headHtml(e, esc(e.name.trim() || `Zone ${e.id}`), dis, this._zoneColor(e.id)) +
             `<div class="hint">${hint}</div>` +
-            `<div class="bar"><label>Name <input type="text" class="name" data-sz="name" data-focus="sz-name" maxlength="32" value="${esc(e.name)}"${dis}></label>` +
-            `<label>Empty after <input type="number" data-sz="timeout" data-focus="sz-timeout" min="0" max="300" step="1" value="${esc(e.timeout)}"${dis}> s</label></div>` +
+            `<div class="form"><label class="k" for="${this._uid}-sn">Name</label><span class="v"><input id="${this._uid}-sn" type="text" data-sz="name" data-focus="sz-name" maxlength="32" value="${esc(e.name)}"${dis}></span>` +
+            `<label class="k" for="${this._uid}-st">Empty after</label><span class="v"><input id="${this._uid}-st" type="number" data-sz="timeout" data-focus="sz-timeout" min="0" max="300" step="1" value="${esc(e.timeout)}"${dis}> s</span></div>` +
             [...warns, ...shown].map((w) => `<div class="warn">${esc(w)}</div>`).join("") +
             bar
         );
@@ -2130,10 +2125,11 @@ export class Fp400MapCard extends Base {
         const known = this._mqtt.zoneEndpoints?.[id] != null;
         const dis = busy || !known ? " disabled" : "";
         const options = ["low", "medium", "high"].map((v) => `<option value="${v}"${s.sensitivity === v ? " selected" : ""}>${cap(v)}</option>`).join("");
-        const unknown = s.sensitivity == null ? `<option value="" selected>?</option>` : "";
+        const unknown = s.sensitivity == null ? `<option value="" selected>Not reported</option>` : "";
+        const sid = `${this._uid}-zs`;
         return (
-            `<div class="bar"><label>Sensitivity <select data-setting="sensitivity"${dis}>${unknown}${options}</select></label>` +
-            `<label>Empty after <input type="number" min="0" max="300" step="1" data-setting="absence_timeout" value="${s.timeout ?? ""}"${dis}> s</label></div>` +
+            `<div class="form"><label class="k" for="${sid}">Sensitivity</label><span class="v"><select id="${sid}" data-setting="sensitivity"${dis}>${unknown}${options}</select></span>` +
+            `<label class="k" for="${sid}t">Empty after</label><span class="v"><input id="${sid}t" type="number" min="0" max="300" step="1" data-setting="absence_timeout" value="${s.timeout ?? ""}"${dis}> s</span></div>` +
             `<div class="hint">${known ? "Both apply as soon as you change them." : "The zone's settings can be changed once the sensor reports which endpoint carries it, within a minute."}</div>`
         );
     }
