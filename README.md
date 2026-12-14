@@ -17,12 +17,12 @@ its spot, and change the sensor's settings, all from the card. The map zooms and
 ## Layout
 
 - The header shows the room's state as text: occupied or empty with a status dot, the people counted and the targets
-  tracked. **Settings** and **Edit zones and areas** sit on its right.
+  tracked. **Settings** sits on its right and stays there in every state.
 - Each zone has its own colour, on the map and in the zone list. An empty zone is tinted lightly; an occupied one is
   filled and outlined solid. Tracked people are neutral numbered dots, and the same numbers head the **Tracked** list.
-- The zone list shows every zone with its state. On a card at least 880 px wide it stands beside the map, otherwise
-  below it. Admins in the live view also get the layer tabs above the list.
-- Monitored cells outside the room outline are not drawn. The **Monitored area** layer reports them (see Areas).
+- The lists show every zone with its state, the sensor's three areas with their size, and the tracked people. On a
+  card at least 880 px wide they stand beside the map, otherwise below it.
+- Monitored cells outside the room outline are not drawn. The **Monitored area** entry reports them (see Areas).
 - The footer holds the legend, the time since the last update and the card's version.
 
 ## Requirements
@@ -139,10 +139,15 @@ monitoring mask; at most once a minute per page). `refresh_on_open: false` turns
 
 ## Editing (admins, live view)
 
-The tabs above the zone list pick the layer: **Zones**, **Software zones** (when the device publishes them), or one
-of the sensor's three areas. Clicking a zone in the list opens it in the editor, below the list. **Edit zones and
-areas** (top right) opens the first zone. While an area is edited the zone lists are hidden; **Zones** brings them
-back.
+Editing has two steps, so that looking at something never changes it.
+
+1. **Select.** Click a zone, a software zone or an area in the lists, or tap a zone on the map. It stands out on the
+   map and its details open below the lists. The map takes no drawing yet. **Close**, a second click on the entry, or
+   a tap beside the zones lets the selection go.
+2. **Draw.** **Edit shape** (zones) or **Edit cells** (areas) turns the map into the drawing surface. **Save** writes
+   the draft, **Cancel** drops it; both lead back to the selected item. While something is unsaved the panel says so.
+
+**+ New zone** starts at step 2, since a zone without cells is nothing. A new zone that is cancelled is gone.
 
 Hiding the editor from non-admins is a convenience, not a lock: Home Assistant lets any user call `mqtt.publish`.
 `zone_editor: false` removes every write from the card: the editor, the settings panel and the dot popover.
@@ -162,12 +167,12 @@ Hiding the editor from non-admins is a convenience, not a lock: Home Assistant l
 
 ### Zones
 
-- Pick a zone in the list, or **+ New zone** next to its heading (the lowest free number, up to 8). A new zone shows
+- Select a zone, or **+ New zone** next to the list's heading (the lowest free number, up to 8). A new zone shows
   in the list as **New** until it is saved. The draft is drawn in the zone's colour.
 - Tap a cell to add or remove it; drag to fill or clear a rectangle (starting on a drawn cell clears). The map keeps
   showing people, so you can stand where a zone should go and see your dot.
-- **Create zone** / **Save zone** sends `native_zone` `{zone_id, mask_hex}` to `<topic>/set`; **Delete zone** sends
-  `native_zone_remove`. Sensitivity and absence timeout are written as soon as they change, to the endpoint N that
+- **Create zone** / **Save shape** sends `native_zone` `{zone_id, mask_hex}` to `<topic>/set`; **Delete zone** sends
+  `native_zone_remove`. **Sensitivity** and **Empty after** are written as soon as they change, to the endpoint N that
   carries the zone (`presence_sensitivity_N`, `absence_timeout_N`; `zone_id_N` tells which). A new zone's settings can be
   changed once the sensor has reported its endpoint, within a minute.
 - A write counts as done only when the sensor's own zone list (or the setting) comes back with the new value. Zigbee2MQTT
@@ -194,7 +199,7 @@ Software zones are rectangles that Zigbee2MQTT checks the tracked positions agai
 The layer appears when the device's state carries `software_zone_N_config` keys, that is with the device's
 `software_zones` option on in Zigbee2MQTT (eight slots, N = 1..8).
 
-- Pick a zone in the **Software zones** list, or **+ New zone** next to its heading (the lowest free slot). Drag a
+- Select a zone in the **Software zones** list, or **+ New zone** next to its heading (the lowest free slot). Drag a
   rectangle on the map to place it, in 10 cm steps; it is drawn in the sensor's frame, so with a turned map it shows
   turned too. Give it a **Name** (1 to 32 characters) and **Empty after** (the absence timeout, 0 to 300 s,
   default 3).
@@ -213,7 +218,7 @@ The layer appears when the device's state carries `software_zone_N_config` keys,
 
 ### A dot's popover
 
-In the live view, clicking a dot (not while editing) opens a popover next to it. Clicking anywhere else, or Escape,
+In the live view, clicking a dot (not while drawing) opens a popover next to it. Clicking anywhere else, or Escape,
 closes it.
 
 - **Forget this target** sends `{"remove_target": <id>}`: the sensor drops the target, which suits a ghost (a real person
@@ -225,7 +230,7 @@ closes it.
 
 ### Settings
 
-**Settings** (next to **Edit zones and areas**) opens a panel with the device's options. Each change is written at once
+**Settings** (top right) opens a dialog over the card with the device's options. Each change is written at once
 (`<topic>/set`), one at a time, and counts as done when the device's state reports the new value; errors show as in the
 editor. Only settings whose key is in the device's state are shown:
 
