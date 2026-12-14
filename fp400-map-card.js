@@ -613,10 +613,10 @@ ha-card { overflow: hidden; }
 .header { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--fp-ink); }
 .info { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.actions:empty, .rows:empty, .editor:empty, .legend:empty { display: none; }
+.actions:empty, .rows:empty, .rows[hidden], .tabs:empty, .editor:empty, .legend:empty { display: none; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 16px; }
 @container (min-width: 880px) {
-  .layout:has(.rows:not(:empty), .editor:not(:empty)) { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  .layout:has(.rows:not(:empty), .editor:not(:empty), .tabs:not(:empty)) { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
 }
 .map { position: relative; border-radius: 12px; background: var(--fp-tint); overflow: hidden; }
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -660,6 +660,11 @@ svg.editing-edge .mon, svg.editing-entry .entry, svg.editing-entry .entry-h, svg
 .chip.warn { border: 1px dashed var(--fp-warn); }
 .rows { display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 18px; color: var(--fp-ink); }
 .rows .label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fp-ink2); }
+.rows .lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 6px; }
+.rows .lh .label { margin: 0; }
+.btn.small { min-height: 28px; padding: 3px 10px; font-size: 12px; line-height: 18px; border-radius: 8px; }
+.editor .eh { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.editor .eh .zsw { width: 10px; height: 10px; border-radius: 50%; align-self: center; opacity: 1; }
 .rows .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
 .rows .item { display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; border: 1px solid transparent; background: var(--fp-tint); color: inherit; font: inherit; text-align: left; white-space: nowrap; min-width: 0; }
 .rows button.item { cursor: pointer; transition: background-color .15s, border-color .15s; }
@@ -686,10 +691,11 @@ svg.editing { touch-action: none; cursor: crosshair; user-select: none; -webkit-
 svg.editing .zone, svg.editing .sz { opacity: .55; }
 .editor { font-size: 13px; line-height: 18px; color: var(--fp-ink); border: 1px solid var(--fp-grid); border-radius: 12px; padding: 12px; }
 .editor .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.editor .bar + .bar, .editor .msg, .editor .warn, .editor .hint { margin-top: 10px; }
-.editor .bar.layers { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fp-tint); }
-.layers .btn { min-height: 32px; padding: 5px 12px; border-radius: 9px; border-color: transparent; background: transparent; }
-.layers .btn.sel { background: var(--fp-surface); border-color: var(--fp-grid); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.editor .bar + .bar, .editor .msg, .editor .warn, .editor .hint, .editor .hint + .bar { margin-top: 10px; }
+.editor > .hint:first-child { margin-top: 0; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background: var(--fp-tint); }
+.tabs .btn { justify-content: center; min-height: 32px; padding: 5px 10px; border-radius: 9px; border-color: transparent; background: transparent; }
+.tabs .btn.sel { background: var(--fp-surface); border-color: var(--fp-grid); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 .btn { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 36px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--fp-grid); background: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s, border-color .15s; }
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-ink) 11%, transparent); }
 .btn:focus-visible, .item:focus-visible, .editor input:focus-visible, .editor select:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
@@ -956,12 +962,13 @@ export class Fp400MapCard extends Base {
 <clipPath id="${this._uid}-clip"><rect/></clipPath>
 </defs><g class="base" clip-path="url(#${this._uid}-clip)"></g><g class="zones"></g><g class="soft"></g><g class="edit"></g><g class="labels"></g><g class="trails"></g><g class="targets"></g></svg>
 <div class="zoomctl"></div><div class="pop" hidden></div></div>
-<div class="side"><div class="rows"></div><div class="editor"></div></div></div>
+<div class="side"><div class="tabs"></div><div class="rows"></div><div class="editor"></div></div></div>
 <div class="foot"><div class="legend"></div><div class="note"></div></div></div></ha-card>`;
         const $ = (s) => this.shadowRoot.querySelector(s);
-        this._el = {header: $(".header"), map: $(".map"), svg: $("svg"), base: $(".base"), zones: $(".zones"), soft: $(".soft"), edit: $(".edit"), labels: $(".labels"), trails: $(".trails"), targets: $(".targets"), zoomctl: $(".zoomctl"), pop: $(".pop"), editor: $(".editor"), info: $(".info"), rows: $(".rows"), legend: $(".legend"), note: $(".note"), actions: $(".actions")};
+        this._el = {header: $(".header"), map: $(".map"), svg: $("svg"), base: $(".base"), zones: $(".zones"), soft: $(".soft"), edit: $(".edit"), labels: $(".labels"), trails: $(".trails"), targets: $(".targets"), zoomctl: $(".zoomctl"), pop: $(".pop"), editor: $(".editor"), info: $(".info"), rows: $(".rows"), tabs: $(".tabs"), legend: $(".legend"), note: $(".note"), actions: $(".actions")};
         this._el.actions.addEventListener("click", (ev) => this._onEditorClick(ev));
         this._el.rows.addEventListener("click", (ev) => this._onRowClick(ev));
+        this._el.tabs.addEventListener("click", (ev) => this._onTabClick(ev));
         const svg = this._el.svg;
         svg.addEventListener("pointerdown", (ev) => this._onPointerDown(ev));
         svg.addEventListener("pointermove", (ev) => this._onPointerMove(ev));
@@ -1325,24 +1332,33 @@ export class Fp400MapCard extends Base {
                   .filter((id) => named.includes(id))
                   .map(Number)
                   .sort((a, b) => a - b);
-        if (zoneIds.length) {
-            const editable = this._editorAvailable() && this._layerAvailable("zone");
+        const e = this._edit;
+        const busy = Boolean(this._busy);
+        const head = (label, action, freeId, full, what) => {
+            if (!action) return `<span class="label">${label}</span>`;
+            const title = freeId == null ? full : `Create ${what} ${freeId}`;
+            return `<div class="lh"><span class="label">${label}</span><button class="btn small" data-action="${action}" title="${title}"${freeId == null || busy || e?.isNew ? " disabled" : ""}>+ New zone</button></div>`;
+        };
+        const editable = this._editorAvailable() && this._layerAvailable("zone");
+        if (zoneIds.length || editable) {
             const items = zoneIds.map((id) => {
                 const st = snap.zoneState[id] || {};
                 const title = `${st.occupied == null ? "unknown" : st.occupied ? "occupied" : "empty"}${st.count == null ? "" : `, ${st.count} counted`}${editable ? "; click to edit" : ""}`;
-                return this._zoneItem({id, name: this._zoneName(id), occupied: st.occupied, count: st.count, title, action: editable ? "zone" : null, sel: this._edit?.layer === "zone" && this._edit.id === id});
+                return this._zoneItem({id, name: this._zoneName(id), occupied: st.occupied, count: st.count, title, action: editable ? "select" : null, sel: e?.layer === "zone" && e.id === id});
             });
-            rows.push(`<div><span class="label">Zones</span><div class="list">${items.join("")}</div></div>`);
+            if (e?.layer === "zone" && e.isNew) items.push(this._zoneItem({id: e.id, name: this._zoneName(e.id), state: "New", title: "Not saved yet", sel: true}));
+            rows.push(`<div>${head("Zones", editable ? "new" : null, this._newZoneId(), `The sensor holds at most ${MAX_ZONES} zones`, "zone")}<div class="list">${items.join("")}</div></div>`);
         }
         const soft = (snap.softwareZones || []).filter((z) => z.config);
-        if (soft.length) {
-            const editable = this._editorAvailable() && this._layerAvailable("software");
+        const softEditable = this._editorAvailable() && this._layerAvailable("software");
+        if (soft.length || softEditable) {
             const items = soft.map((z) => {
                 const state = z.occupied == null ? "unknown" : z.occupied ? "occupied" : "empty";
-                const title = `${state}${z.count == null ? "" : `, ${z.count} counted`}; empty after ${z.config.absence_timeout} s${editable ? "; click to edit" : ""}`;
-                return this._zoneItem({id: z.id, name: z.config.name, occupied: z.occupied, count: z.count, activity: z.activity, title, action: editable ? "soft" : null, sel: this._edit?.layer === "software" && this._edit.id === z.id});
+                const title = `${state}${z.count == null ? "" : `, ${z.count} counted`}; empty after ${z.config.absence_timeout} s${softEditable ? "; click to edit" : ""}`;
+                return this._zoneItem({id: z.id, name: z.config.name, occupied: z.occupied, count: z.count, activity: z.activity, title, action: softEditable ? "soft-select" : null, sel: e?.layer === "software" && e.id === z.id});
             });
-            rows.push(`<div><span class="label">Software zones</span><div class="list">${items.join("")}</div></div>`);
+            if (e?.layer === "software" && e.isNew) items.push(this._zoneItem({id: e.id, name: e.name.trim() || `Zone ${e.id}`, state: "New", title: "Not saved yet", sel: true}));
+            rows.push(`<div>${head("Software zones", softEditable ? "soft-new" : null, this._newSoftId(), "All eight software zones are in use", "software zone")}<div class="list">${items.join("")}</div></div>`);
         }
         if (snap.targets?.length) {
             const items = snap.targets.map((t) => {
@@ -1372,22 +1388,41 @@ export class Fp400MapCard extends Base {
     }
 
     /** One zone in the list: a colour bar, the name and what the sensor says about it; a button when it can be edited. */
-    _zoneItem({id, name, occupied, count, activity, title, action, sel}) {
+    _zoneItem({id, name, occupied, count, activity, title, action, sel, state: fixed}) {
         const occ = occupied === true;
-        const state = occupied == null ? "Unknown" : !occ ? "Empty" : [count ? `${count} ${count === 1 ? "person" : "people"}` : "Occupied", activity].filter(Boolean).join(" · ");
+        const state = fixed ? fixed : occupied == null ? "Unknown" : !occ ? "Empty" : [count ? `${count} ${count === 1 ? "person" : "people"}` : "Occupied", activity].filter(Boolean).join(" · ");
         const tag = action ? "button" : "span";
-        return `<${tag} class="item${occ ? " on" : ""}${sel ? " sel" : ""}" style="--zc:${this._zoneColor(id)}" title="${esc(title)}"${action ? ` data-open="${action}" data-id="${id}"` : ""}><i class="zsw"></i><span class="nm">${esc(name)}</span><span class="st">${esc(state)}</span></${tag}>`;
+        return `<${tag} class="item${occ ? " on" : ""}${sel ? " sel" : ""}" style="--zc:${this._zoneColor(id)}" title="${esc(title)}"${action ? ` data-action="${action}" data-id="${id}"` : ""}><i class="zsw"></i><span class="nm">${esc(name)}</span><span class="st">${esc(state)}</span></${tag}>`;
     }
 
-    /** A zone in the list opens in the editor. */
-    _onRowClick(ev) {
-        const button = ev.target.closest?.("button[data-open]");
-        if (!button || this._busy) return;
+    /** The tabs open a layer in the editor; "Zones" from an area goes back to the zone lists. */
+    _onTabClick(ev) {
+        const button = ev.target.closest?.("button[data-action]");
+        if (!button || button.disabled || this._busy) return;
+        const layer = button.dataset.layer;
+        const e = this._edit;
+        if (e ? e.layer === layer : layer === "zone") return;
         if (this._editDirty() && !confirm("Discard the unsaved changes?")) return;
-        const id = Number(button.dataset.id);
+        this._closePop();
+        if (layer === "software") return this._openSoftware(this._firstSoftId());
+        if (layer !== "zone") return this._openLayer(layer);
+        this._closeEditor();
+        this._redrawEdit();
+    }
+
+    /** The zone list opens a zone in the editor, or starts a new one. */
+    _onRowClick(ev) {
+        const button = ev.target.closest?.("button[data-action]");
+        if (!button || button.disabled || this._busy) return;
+        const action = button.dataset.action;
+        const soft = action.startsWith("soft-");
+        const id = action === "new" ? this._newZoneId() : action === "soft-new" ? this._newSoftId() : Number(button.dataset.id);
+        const e = this._edit;
+        if (id == null || (e && e.id === id && e.layer === (soft ? "software" : "zone"))) return;
+        if (this._editDirty() && !confirm("Discard the unsaved changes?")) return;
         this._panel = null;
         this._closePop();
-        if (button.dataset.open === "soft") this._openSoftware(id);
+        if (soft) this._openSoftware(id);
         else this._openEditor(id);
     }
 
@@ -1657,6 +1692,7 @@ export class Fp400MapCard extends Base {
     _redrawEdit() {
         this._drawEdit();
         if (this._snap) this._drawDynamic(this._snap);
+        if (this._snap) this._drawInfo(this._snap);
         this._drawEditor();
     }
 
@@ -1874,10 +1910,14 @@ export class Fp400MapCard extends Base {
             if (available) buttons.push(`<button class="btn primary" data-action="open"><ha-icon icon="mdi:vector-square-edit"></ha-icon>Edit zones and areas</button>`);
         }
         this._set(el.actions, buttons.join(""));
-        if (this._panel && writes && !e) return this._set(el.editor, this._panelHtml());
-        if (!available || !e) return this._set(el.editor, "");
         const busy = Boolean(this._busy);
         const dis = busy ? " disabled" : "";
+        // While an area is edited the zone lists step aside: the tabs switch what the side shows.
+        const area = Boolean(e) && e.layer in AREAS;
+        el.rows.hidden = area;
+        if (!available || this._panel) this._set(el.tabs, "");
+        if (this._panel && writes && !e) return this._set(el.editor, this._panelHtml());
+        if (!available) return this._set(el.editor, "");
         const list = [["zone", "Zones"]];
         if (this._layerAvailable("software")) list.push(["software", "Software zones"]);
         list.push(...Object.entries(AREAS).map(([layer, area]) => [layer, area.name]));
@@ -1886,23 +1926,17 @@ export class Fp400MapCard extends Base {
         const layers = list.map(([layer, label]) => {
             const open = this._layerAvailable(layer);
             const title = layer === "zone" && !open ? ` title="${esc(noList)}"` : "";
-            return `<button class="btn${e.layer === layer ? " sel" : ""}" data-action="layer" data-layer="${layer}"${title}${busy || !open ? " disabled" : ""}>${label}</button>`;
+            const sel = e ? e.layer === layer : layer === "zone";
+            return `<button class="btn${sel ? " sel" : ""}" data-action="layer" data-layer="${layer}"${title}${busy || !open ? " disabled" : ""}>${label}</button>`;
         });
+        this._set(el.tabs, layers.join(""));
+        if (!e) return this._set(el.editor, "");
         const body = e.layer === "zone" ? this._zoneEditorHtml(e, busy, dis) : e.layer === "software" ? this._softEditorHtml(e, busy, dis) : this._areaEditorHtml(e, busy, dis);
         const msg = e.message ? `<div class="msg ${e.message.kind}">${esc(e.message.text)}</div>` : "";
-        this._set(el.editor, `<div class="bar layers">${layers.join("")}</div>${body}${msg}`);
+        this._set(el.editor, `${body}${msg}`);
     }
 
     _softEditorHtml(e, busy, dis) {
-        const chips = this._softZones()
-            .filter((z) => z.config)
-            .map((z) => `<button class="btn${z.id === e.id ? " sel" : ""}" data-action="soft-select" data-id="${z.id}" style="--zc:${this._zoneColor(z.id)}"${dis}><i class="zsw"></i>${esc(z.config.name)}</button>`);
-        const freeId = this._newSoftId();
-        if (e.isNew) chips.push(`<button class="btn sel" disabled>${esc(e.name.trim() || `Zone ${e.id}`)} (new)</button>`);
-        else {
-            const title = freeId == null ? "All eight software zones are in use" : `Create software zone ${freeId}`;
-            chips.push(`<button class="btn" data-action="soft-new" title="${title}"${freeId == null || busy ? " disabled" : ""}>+ New</button>`);
-        }
         const z = e.sz;
         const m = (cm) => (Math.round(cm) / 100).toFixed(cm % 10 ? 2 : 1);
         const where = z
@@ -1918,7 +1952,7 @@ export class Fp400MapCard extends Base {
         const revert = dirty && !busy ? `<button class="btn" data-action="revert">Undo changes</button>` : "";
         const del = e.isNew ? "" : `<button class="btn danger" data-action="delete"${dis}>Delete zone</button>`;
         return (
-            `<div class="bar zones-bar">${chips.join("")}</div>` +
+            `<div class="eh" style="--zc:${this._zoneColor(e.id)}"><i class="zsw"></i>${esc(e.name.trim() || `Zone ${e.id}`)}${e.isNew ? " (new)" : ""}</div>` +
             `<div class="hint">Software zones are worked out by Zigbee2MQTT from the positions, as rectangles in 10 cm steps. Drag a rectangle on the map to place this one. ${where}</div>` +
             `<div class="bar"><label>Name <input type="text" class="name" data-sz="name" data-focus="sz-name" maxlength="32" value="${esc(e.name)}"${dis}></label>` +
             `<label>Empty after <input type="number" data-sz="timeout" data-focus="sz-timeout" min="0" max="300" step="1" value="${esc(e.timeout)}"${dis}> s</label></div>` +
@@ -2015,15 +2049,6 @@ export class Fp400MapCard extends Base {
     _zoneEditorHtml(e, busy, dis) {
         const zones = this._zones();
         const name = esc(this._zoneName(e.id));
-        const chips = zones.map(
-            (z) => `<button class="btn${z.id === e.id ? " sel" : ""}" data-action="select" data-id="${z.id}" style="--zc:${this._zoneColor(z.id)}"${dis}><i class="zsw"></i>${esc(this._zoneName(z.id))}</button>`,
-        );
-        const freeId = this._newZoneId();
-        if (e.isNew) chips.push(`<button class="btn sel" disabled>${name} (new)</button>`);
-        else {
-            const title = freeId == null ? `The sensor holds at most ${MAX_ZONES} zones` : `Create zone ${freeId}`;
-            chips.push(`<button class="btn" data-action="new" title="${title}"${freeId == null || busy ? " disabled" : ""}>+ New zone</button>`);
-        }
         const check = zoneCheck(e.draft, zones, e.id, maskBits(this._mqtt.masks.edge));
         const warns = [];
         if (check.overlaps.length) {
@@ -2040,8 +2065,8 @@ export class Fp400MapCard extends Base {
         const revert = dirty && !busy ? `<button class="btn" data-action="revert">Undo changes</button>` : "";
         const del = e.isNew ? "" : `<button class="btn danger" data-action="delete"${dis}>Delete zone</button>`;
         return (
-            `<div class="bar zones-bar">${chips.join("")}</div>` +
-            `<div class="hint">${name}: ${check.cells} cell${check.cells === 1 ? "" : "s"} of 50 × 50 cm. Tap a cell to add or remove it; drag to fill or clear a rectangle. Your own dot shows where you stand.</div>` +
+            `<div class="eh" style="--zc:${this._zoneColor(e.id)}"><i class="zsw"></i>${name}${e.isNew ? " (new)" : ""}</div>` +
+            `<div class="hint">${check.cells} cell${check.cells === 1 ? "" : "s"} of 50 × 50 cm. Tap a cell to add or remove it; drag to fill or clear a rectangle. Your own dot shows where you stand.</div>` +
             warns.map((w) => `<div class="warn">${w}</div>`).join("") +
             (e.isNew ? "" : this._settingsHtml(e.id, busy)) +
             `<div class="bar">${save}${revert}${del}<button class="btn" data-action="close"${dis}>Done</button></div>`
@@ -2087,14 +2112,6 @@ export class Fp400MapCard extends Base {
             this._closeEditor();
             return this._redrawEdit();
         }
-        if (action === "layer") {
-            const layer = button.dataset.layer;
-            if (layer === e.layer || !discardOk()) return;
-            if (layer === "software") return this._openSoftware(this._firstSoftId());
-            if (layer !== "zone") return this._openLayer(layer);
-            const zones = this._zones();
-            return this._openEditor(zones.length ? zones[0].id : this._newZoneId());
-        }
         if (action === "revert") return e.layer === "zone" ? this._openEditor(e.id) : e.layer === "software" ? this._openSoftware(e.id) : this._openLayer(e.layer);
         if (e.layer === "software") return this._onSoftAction(action, button, e, discardOk);
         if (action === "trim") {
@@ -2114,11 +2131,6 @@ export class Fp400MapCard extends Base {
             const done = `${area.name} saved; the sensor confirmed its cells.`;
             return this._send({[area.key]: hex}, {kind: "area", layer: e.layer, hex, label: `Saving the ${area.name.toLowerCase()}…`, done});
         }
-        if (action === "select" || action === "new") {
-            const id = action === "new" ? this._newZoneId() : Number(button.dataset.id);
-            if (id === e.id || !discardOk()) return;
-            return this._openEditor(id);
-        }
         const name = this._zoneName(e.id);
         if (action === "save") {
             const hex = bitsToHex(e.draft);
@@ -2132,11 +2144,6 @@ export class Fp400MapCard extends Base {
     }
 
     _onSoftAction(action, button, e, discardOk) {
-        if (action === "soft-select" || action === "soft-new") {
-            const id = action === "soft-new" ? this._newSoftId() : Number(button.dataset.id);
-            if (id === e.id || !discardOk()) return;
-            return this._openSoftware(id);
-        }
         const name = e.isNew ? e.name.trim() || `Zone ${e.id}` : this._softZones().find((z) => z.id === e.id)?.config?.name || `Zone ${e.id}`;
         const key = `software_zone_${e.id}_config`;
         if (action === "save") {
@@ -2160,6 +2167,7 @@ export class Fp400MapCard extends Base {
         else e.timeout = ev.target.value;
         e.message = null;
         this._drawEditor();
+        if (this._snap) this._drawInfo(this._snap);
     }
 
     _onEditorChange(ev) {

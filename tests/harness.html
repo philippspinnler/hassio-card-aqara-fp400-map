@@ -266,7 +266,7 @@ async function areasScenario(card) {
     check("The reduced view draws no zone outlines (the zone list has no entity)", cards[2].card.shadowRoot.querySelectorAll(".zones .zone").length === 0);
     check("…and lists the three named zones, not the empty endpoints", /Table/.test(reducedRows) && /Sofa/.test(reducedRows) && /Armchair/.test(reducedRows) && !/Zone 4/.test(reducedRows), reducedRows);
     click('.actions [data-action="open"]');
-    check("The editor opens on zones, with the three areas as layers", card._edit.layer === "zone" && root.querySelectorAll('.editor [data-action="layer"]').length === 4);
+    check("The editor opens on zones, with the three areas as layers", card._edit.layer === "zone" && root.querySelectorAll('.tabs [data-action="layer"]').length === 4);
 
     click('[data-action="layer"][data-layer="entry"]');
     check("Entrances open with the sensor's 5 cells", card._edit.layer === "entry" && count() === 5, `${count()}`);
@@ -358,7 +358,7 @@ async function editScenario(card) {
     check("Edit button shown to an admin in the live view", Boolean($('.actions [data-action="open"]')));
     check("No Edit button in the reduced view", !cards[2].card.shadowRoot.querySelector('[data-action="open"]'));
     click('.actions [data-action="open"]');
-    check("Editor opens on the first zone (Table)", card._edit?.id === 1 && $(".editor .zones-bar .btn.sel")?.textContent === "Table");
+    check("Editor opens on the first zone (Table)", card._edit?.id === 1 && $(".rows .item.sel .nm")?.textContent === "Table");
     check("The edited zone's outline is replaced by the draft", !root.querySelector(".zones .zone text")?.textContent.startsWith("Table"));
 
     click('[data-action="new"]');
@@ -493,14 +493,14 @@ async function softwareScenario(card) {
     const {check, $, click} = t;
     await wait(200);
     click('.actions [data-action="open"]');
-    check("Software zones is an editor layer when the device publishes them", Boolean($('[data-action="layer"][data-layer="software"]')) && t.root.querySelectorAll('.editor [data-action="layer"]').length === 5);
+    check("Software zones is an editor layer when the device publishes them", Boolean($('[data-action="layer"][data-layer="software"]')) && t.root.querySelectorAll('.tabs [data-action="layer"]').length === 5);
     click('[data-action="layer"][data-layer="software"]');
     check("Without zones it opens a new zone 1, nothing to save yet", card._edit.layer === "software" && card._edit.id === 1 && card._edit.isNew && $('[data-action="save"]').disabled);
     t.drag(t.at(83, 122), t.at(183, 228));
     check("Dragging draws a rectangle in 10 cm steps", JSON.stringify(card._edit.sz) === JSON.stringify({x_min: 80, x_max: 180, y_min: 120, y_max: 230}), JSON.stringify(card._edit.sz));
     check("The draft is drawn on the map", card._el.edit.querySelectorAll(".drafto").length === 1);
     t.input('input[data-sz="name"]', "Desk");
-    check("Typing the name keeps the field focused", t.root.activeElement?.dataset.focus === "sz-name" && card._edit.name === "Desk" && /Desk \(new\)/.test($(".zones-bar").textContent));
+    check("Typing the name keeps the field focused", t.root.activeElement?.dataset.focus === "sz-name" && card._edit.name === "Desk" && /Desk \(new\)/.test($(".editor .eh").textContent) && /DeskNew/.test($(".rows").textContent));
     t.input('input[data-sz="timeout"]', "500");
     check("An absence timeout over 300 s cannot be saved", $('[data-action="save"]').disabled && /0 to 300/.test($(".editor").textContent));
     t.input('input[data-sz="timeout"]', "5");
@@ -533,7 +533,7 @@ async function softwareScenario(card) {
 
     const drawn = t.root.querySelectorAll(".soft .sz");
     check("The zone is drawn on the map, filled while someone is in it", drawn.length === 1 && drawn[0].classList.contains("occ") && /Desk · 1/.test(drawn[0].textContent), drawn[0]?.textContent);
-    check("…and listed with its count and activity", /Software zonesDesk1 person · (moving|still)/.test($(".rows").textContent), $(".rows").textContent);
+    check("…and listed with its count and activity", /Software zones.*Desk1 person · (moving|still)/.test($(".rows").textContent), $(".rows").textContent);
     check("…and in the legend", /software zone/.test($(".legend").textContent));
     sticky.software_zone_3_config = JSON.stringify({name: "Walkway", x_min: -60, x_max: 40, y_min: 200, y_max: 380, absence_timeout: 3, rotation: 20});
     emitState();
