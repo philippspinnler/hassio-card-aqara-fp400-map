@@ -602,6 +602,7 @@ const AREAS = {
 const MAX_ZOOM = 8;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const pretty = (v) => String(v).replace(/_/g, " ");
+const cap = (v) => v.charAt(0).toUpperCase() + v.slice(1);
 const AREA_HINTS = {
     edge: "The sensor ignores everything outside it, for example people behind a wall or a window.",
     entry: "Doorways: the sensor picks up and drops people faster in these cells.",
@@ -729,10 +730,16 @@ svg.sel-entry .entry, svg.sel-interference .intf { fill: var(--fp-accent); fill-
 .btn:disabled { opacity: .45; cursor: default; }
 .btn ha-icon { --mdc-icon-size: 18px; display: inline-flex; }
 .editor label { color: var(--fp-ink2); display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
-.editor select, .editor input { box-sizing: border-box; min-height: 36px; padding: 6px 8px; border: 1px solid var(--fp-grid); border-radius: 8px; background: var(--fp-surface); color: var(--fp-ink); font: inherit; font-size: 13px; }
+.editor select, .editor input { box-sizing: border-box; min-height: 36px; padding: 6px 12px; border: 1px solid var(--fp-grid); border-radius: 8px; background-color: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; transition: border-color .15s cubic-bezier(.22, 1, .36, 1); }
+.editor select:hover:not(:disabled), .editor input:hover:not(:disabled) { border-color: color-mix(in srgb, var(--fp-ink) 35%, transparent); }
+.editor select { appearance: none; -webkit-appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 12px; cursor: pointer; }
+.editor select:disabled, .editor input:disabled { opacity: .5; cursor: default; }
 .editor input { width: 72px; }
 .editor input.name { width: 152px; }
-.editor input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--fp-accent); }
+.editor input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; background-color: color-mix(in srgb, var(--fp-ink) 28%, transparent); cursor: pointer; transition: background-color .15s cubic-bezier(.22, 1, .36, 1); }
+.editor input[type="checkbox"]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s cubic-bezier(.22, 1, .36, 1); }
+.editor input[type="checkbox"]:checked { background-color: var(--fp-accent); }
+.editor input[type="checkbox"]:checked::before { transform: translateX(16px); }
 .editor .hint { color: var(--fp-ink2); font-size: 12px; line-height: 16px; }
 .editor .warn { font-size: 12px; line-height: 16px; padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--fp-warn); background: color-mix(in srgb, var(--fp-warn) 10%, transparent); }
 .editor .msg { font-size: 12px; line-height: 16px; }
@@ -758,15 +765,18 @@ svg text.tagt { stroke: none; fill: var(--fp-ink); }
 .pop .sub, .pop .hint { color: var(--fp-ink2); font-size: 12px; line-height: 16px; }
 .pop .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pop .msg { font-size: 12px; line-height: 16px; margin-top: 8px; }
-.form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 4px; }
-.form .k { color: var(--fp-ink2); }
-.form .v { color: var(--fp-ink); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 36px; }
-.form .sh { grid-column: 1 / -1; margin-top: 12px; font-size: 12px; font-weight: 500; color: var(--fp-ink2); }
-.form .sh:first-child { margin-top: 4px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 4px 16px; align-items: center; margin-top: 12px; }
+.form .k { color: var(--fp-ink); }
+.form .v { color: var(--fp-ink2); display: flex; gap: 8px; align-items: center; min-height: 40px; }
+.form .v select, .form .v input[type="number"] { flex: 1 1 0; width: auto; min-width: 0; }
+.form .v:has(input[type="checkbox"]) { justify-content: flex-end; }
+.form .v .hint { white-space: nowrap; }
+.form .sh { grid-column: 1 / -1; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--fp-grid); font-size: 12px; font-weight: 500; color: var(--fp-ink2); }
+.form .sh:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .form .wide { grid-column: 1 / -1; }
 .editor .form .hint, .editor .bar .hint { margin-top: 0; }
 .panel > .bar { margin-top: 12px; }
-@media (prefers-reduced-motion: reduce) { .btn, .rows button.item { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .rows button.item, .editor select, .editor input, .editor input[type="checkbox"]::before { transition: none; } }
 `;
 
 const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
@@ -2022,7 +2032,7 @@ export class Fp400MapCard extends Base {
             let control;
             if (def.type === "enum") {
                 const values = def.values.includes(v) ? def.values : [v, ...def.values];
-                const options = values.map((o) => `<option value="${esc(o ?? "")}"${o === v ? " selected" : ""}${def.values.includes(o) ? "" : " disabled"}>${esc(o == null ? "?" : pretty(o))}</option>`);
+                const options = values.map((o) => `<option value="${esc(o ?? "")}"${o === v ? " selected" : ""}${def.values.includes(o) ? "" : " disabled"}>${esc(o == null ? "?" : cap(pretty(o)))}</option>`);
                 control = `<select id="${id}" data-config="${def.key}"${dis}>${options.join("")}</select>`;
             } else if (def.type === "switch") {
                 control = `<input id="${id}" type="checkbox" data-config="${def.key}"${v === "ON" ? " checked" : ""}${dis}>${v === "ON" || v === "OFF" ? "" : `<span class="hint">${esc(String(v ?? "unknown"))}</span>`}`;
@@ -2119,7 +2129,7 @@ export class Fp400MapCard extends Base {
         // The settings live on the endpoint that carries the zone; until the sensor has said which, they cannot be written.
         const known = this._mqtt.zoneEndpoints?.[id] != null;
         const dis = busy || !known ? " disabled" : "";
-        const options = ["low", "medium", "high"].map((v) => `<option value="${v}"${s.sensitivity === v ? " selected" : ""}>${v}</option>`).join("");
+        const options = ["low", "medium", "high"].map((v) => `<option value="${v}"${s.sensitivity === v ? " selected" : ""}>${cap(v)}</option>`).join("");
         const unknown = s.sensitivity == null ? `<option value="" selected>?</option>` : "";
         return (
             `<div class="bar"><label>Sensitivity <select data-setting="sensitivity"${dis}>${unknown}${options}</select></label>` +
