@@ -1,5 +1,8 @@
 # Aqara FP400 Map Card
 
+A fork of [alex-savin/hassio-card-aqara-fp400-map](https://github.com/alex-savin/hassio-card-aqara-fp400-map) with a
+reworked interface: a colour per zone, the zone list beside the map, and the layers as tabs.
+
 A Home Assistant dashboard card for the Aqara FP400 presence multi-sensor on Zigbee2MQTT. It draws one sensor on a
 map of its room: the area it monitors, its entrance and interference cells, its own detection zones, software zones,
 and the people it tracks, each with a short trail. Admins can also edit the zones and areas, forget a target or ignore
@@ -49,7 +52,7 @@ converter has them and the matching device options are on in Zigbee2MQTT:
 
 ### HACS
 
-1. HACS → ⋮ → **Custom repositories**: add `https://github.com/alex-savin/hassio-card-aqara-fp400-map` as type
+1. HACS → ⋮ → **Custom repositories**: add `https://github.com/philippspinnler/hassio-card-aqara-fp400-map` as type
    **Dashboard**.
 2. Install **Aqara FP400 Map Card**. HACS adds the dashboard resource.
 3. Reload the browser and add the card (see Configuration).
