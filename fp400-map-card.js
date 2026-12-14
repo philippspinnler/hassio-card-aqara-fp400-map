@@ -579,7 +579,7 @@ export function normalizeConfig(raw) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[ch]);
 const f1 = (v) => (Math.round(v * 10) / 10).toString();
 const PAD = 25; // cm of margin around the drawing
-const SERIES = 8; // categorical slots for target ids 0-7; other ids are drawn neutral, always with their label
+const SERIES = 8; // categorical colours, one per zone id 1-8
 const lastRefresh = new Map(); // topic → time of the last `/get` this page sent
 // The sensor's three areas: editor layer → name, Zigbee2MQTT key, snapshot mask. The monitored area is stored as the
 // cells the sensor ignores; the editor draws and edits the cells it watches.
@@ -678,8 +678,7 @@ svg.editing-edge .mon, svg.editing-entry .entry, svg.editing-entry .entry-h, svg
 .rows .item.on { background: color-mix(in srgb, var(--zc, var(--fp-ink)) 16%, transparent); border-color: color-mix(in srgb, var(--zc, var(--fp-ink)) 60%, transparent); }
 .rows .item.sel { box-shadow: inset 0 0 0 1px var(--zc, var(--fp-accent)); border-color: var(--zc, var(--fp-accent)); }
 .zsw { flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: var(--zc, var(--fp-ink2)); opacity: .55; }
-.item.on .zsw, .btn .zsw { opacity: 1; }
-.btn .zsw { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+.item.on .zsw { opacity: 1; }
 .item .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .item .st { margin-left: auto; font-size: 12px; color: var(--fp-ink2); }
 .item.on .st { color: var(--fp-ink); }
@@ -704,7 +703,6 @@ svg.editing .zone, svg.editing .sz { opacity: .55; }
 .btn { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--fp-grid); background: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s cubic-bezier(.22, 1, .36, 1), border-color .15s cubic-bezier(.22, 1, .36, 1), transform .15s cubic-bezier(.22, 1, .36, 1); }
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-ink) 11%, transparent); }
 .btn:focus-visible, .item:focus-visible, .editor input:focus-visible, .editor select:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
-.btn.sel { background: color-mix(in srgb, var(--zc, var(--fp-accent)) 18%, transparent); border-color: var(--zc, var(--fp-accent)); }
 .btn.primary { background: var(--fp-accent); border-color: transparent; color: var(--text-primary-color, #fff); }
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-accent) 86%, var(--fp-ink)); }
 .btn.danger { background: transparent; color: var(--error-color, #db4437); border-color: color-mix(in srgb, var(--error-color, #db4437) 55%, transparent); }
@@ -1207,7 +1205,7 @@ export class Fp400MapCard extends Base {
     }
 
     _zoneColor(id) {
-        return `var(--s${(((Number(id) || 1) - 1) % SERIES + SERIES) % SERIES})`;
+        return `var(--s${(id - 1) % SERIES})`;
     }
 
     _trackTrails(snap) {
@@ -2022,7 +2020,7 @@ export class Fp400MapCard extends Base {
             if (!cells) warns.push("Draw at least one cell: with none, the sensor would ignore the whole room.");
             const cut = this._zones().filter((z) => z.bits.some((b, i) => b && !e.draft[i]));
             if (cut.length) warns.push(`Part of ${cut.map((z) => esc(this._zoneName(z.id))).join(", ")} is outside; the sensor will ignore movement there.`);
-            const hidden = this._hiddenCells(e);
+            const hidden = e.draft.reduce((n, b, i) => n + (b && !this._visible.has(i) ? 1 : 0), 0); // drawn beyond the frame, where nobody can tap
             if (hidden) warns.push(`${hidden} monitored cell${hidden === 1 ? " lies" : "s lie"} beyond the map and cannot be drawn on. <button class="btn" data-action="trim"${dis}>Remove ${hidden === 1 ? "it" : "them"}</button>`);
         } else {
             const edge = maskBits(this._mqtt.masks.edge);
@@ -2043,11 +2041,6 @@ export class Fp400MapCard extends Base {
             warns.map((w) => `<div class="warn">${w}</div>`).join("") +
             `<div class="bar">${save}${fit}${clear}${revert}<button class="btn" data-action="close"${dis}>Done</button></div>`
         );
-    }
-
-    /** Cells of the draft that lie outside the frame, where nobody can tap them. */
-    _hiddenCells(e) {
-        return e.draft.reduce((n, b, i) => n + (b && !this._visible.has(i) ? 1 : 0), 0);
     }
 
     _zoneEditorHtml(e, busy, dis) {
@@ -2117,7 +2110,7 @@ export class Fp400MapCard extends Base {
             return this._redrawEdit();
         }
         if (action === "revert") return e.layer === "zone" ? this._openEditor(e.id) : e.layer === "software" ? this._openSoftware(e.id) : this._openLayer(e.layer);
-        if (e.layer === "software") return this._onSoftAction(action, button, e, discardOk);
+        if (e.layer === "software") return this._onSoftAction(action, e);
         if (action === "trim") {
             e.draft = e.draft.map((b, i) => (this._visible.has(i) ? b : 0));
             e.message = null;
@@ -2147,7 +2140,7 @@ export class Fp400MapCard extends Base {
         }
     }
 
-    _onSoftAction(action, button, e, discardOk) {
+    _onSoftAction(action, e) {
         const name = e.isNew ? e.name.trim() || `Zone ${e.id}` : this._softZones().find((z) => z.id === e.id)?.config?.name || `Zone ${e.id}`;
         const key = `software_zone_${e.id}_config`;
         if (action === "save") {
