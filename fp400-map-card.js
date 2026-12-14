@@ -601,18 +601,31 @@ const STYLE = `
 :host { display: block;
   --fp-ink: var(--primary-text-color, #1b1b1b); --fp-ink2: var(--secondary-text-color, #5f6368);
   --fp-surface: var(--ha-card-background, var(--card-background-color, #fff)); --fp-grid: var(--divider-color, rgba(0,0,0,.12));
+  --fp-accent: var(--primary-color, #03a9f4); --fp-ok: var(--success-color, #43a047); --fp-warn: var(--warning-color, #ffa600);
+  --fp-tint: color-mix(in srgb, var(--fp-ink) 5%, transparent);
   --fp-window: #6da7ec;
-  --s0: #2a78d6; --s1: #eb6834; --s2: #1baf7a; --s3: #eda100; --s4: #e87ba4; --s5: #008300; --s6: #6250d6; --s7: #e34948; --s-other: #8a8984; }
-:host([dark]) { --fp-window: #5598e7;
-  --s0: #3987e5; --s1: #d95926; --s2: #199e70; --s3: #c98500; --s4: #d55181; --s5: #008300; --s6: #9085e9; --s7: #e66767; --s-other: #8a8984; }
+  --s0: #2a78d6; --s1: #eb6834; --s2: #1baf7a; --s3: #eda100; --s4: #e87ba4; --s5: #008300; --s6: #6250d6; --s7: #e34948; }
+:host([dark]) { color-scheme: dark; --fp-window: #5598e7;
+  --s0: #4f9bf0; --s1: #f0784a; --s2: #2fc592; --s3: #e0a21a; --s4: #e87ba4; --s5: #4caf50; --s6: #a297f2; --s7: #f07a7a; }
 ha-card { overflow: hidden; }
-.body { padding: 0 16px 16px; }
-.header { padding: 16px 16px 8px; font-size: 20px; line-height: 28px; color: var(--fp-ink); }
-svg { display: block; width: 100%; height: auto; max-height: 72vh; }
+.wrap { container-type: inline-size; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px 12px; }
+.header { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--fp-ink); }
+.info { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.actions:empty, .rows:empty, .editor:empty, .legend:empty { display: none; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 16px; }
+@container (min-width: 880px) {
+  .layout:has(.rows:not(:empty), .editor:not(:empty)) { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+}
+.map { position: relative; border-radius: 12px; background: var(--fp-tint); overflow: hidden; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; padding: 10px 16px 14px; }
+svg { display: block; width: 100%; height: auto; max-height: 72vh; --edit-c: var(--fp-accent); }
 svg text { font-family: inherit; fill: var(--fp-ink); paint-order: stroke; stroke: var(--fp-surface); stroke-width: 3px; stroke-linejoin: round; }
 svg text.muted { fill: var(--fp-ink2); }
 .nsl { vector-effect: non-scaling-stroke; }
-.mon { fill: var(--fp-ink); fill-opacity: .045; stroke: var(--fp-grid); stroke-width: 1px; }
+.mon { fill: var(--fp-ink); fill-opacity: .04; stroke: var(--fp-grid); stroke-width: 1px; }
 .entry { fill: var(--fp-ink2); fill-opacity: .10; stroke: var(--fp-ink2); stroke-width: 1px; stroke-dasharray: 3 3; }
 .intf { fill: var(--fp-ink2); fill-opacity: .10; stroke: var(--fp-ink2); stroke-width: 1px; stroke-dasharray: 1 3; }
 .hatch { stroke: var(--fp-ink2); stroke-width: 1.2px; stroke-opacity: .55; }
@@ -625,92 +638,106 @@ svg text.muted { fill: var(--fp-ink2); }
 .window { fill: none; stroke: var(--fp-window); stroke-width: 3px; }
 .glass { fill: none; stroke: var(--fp-window); stroke-width: 2px; stroke-dasharray: 6 3; }
 .wallf { fill: none; stroke: var(--fp-ink); stroke-opacity: .75; stroke-width: 3px; }
-.zone .zf { fill: var(--fp-ink); fill-opacity: 0; }
-.zone .zo { fill: none; stroke: var(--fp-ink); stroke-opacity: .55; stroke-width: 1.5px; stroke-dasharray: 5 3; }
-.zone.occ .zf { fill-opacity: .16; }
-.zone.occ .zo { stroke-opacity: .9; stroke-width: 2px; stroke-dasharray: none; }
-.zone.off .zo { stroke-opacity: .3; }
-.sensor { fill: var(--fp-ink2); }
+.zone, .sz { --zc: var(--fp-ink); }
+.zone .zf { fill: var(--zc); fill-opacity: .10; }
+.zone .zo { fill: none; stroke: var(--zc); stroke-opacity: .9; stroke-width: 1.5px; stroke-dasharray: 5 3; }
+.zone.occ .zf { fill-opacity: .30; }
+.zone.occ .zo { stroke-opacity: 1; stroke-width: 2.5px; stroke-dasharray: none; }
+.zone.off .zf { fill-opacity: .04; }
+.zone.off .zo { stroke-opacity: .35; }
+.zone text { fill: color-mix(in srgb, var(--zc) 60%, var(--fp-ink)); }
+.sensor { fill: var(--fp-accent); stroke: var(--fp-surface); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .trail { fill: none; stroke-width: 2px; stroke-linecap: round; }
 .dot { stroke: var(--fp-surface); stroke-width: 2px; }
 .dot.stale { fill-opacity: 0; stroke-width: 2px; stroke-dasharray: 3 2; }
 .leaving { opacity: .45; }
 .leaving .dot { stroke-dasharray: 2 2; }
 svg.editing-edge .mon, svg.editing-entry .entry, svg.editing-entry .entry-h, svg.editing-interference .intf, svg.editing-interference .intf-h { display: none; }
-.info { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.chip { font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 10px; color: var(--fp-ink); background: color-mix(in srgb, var(--fp-ink) 7%, transparent); }
-.chip.on { font-weight: 600; background: color-mix(in srgb, var(--fp-ink) 14%, transparent); }
-.chip.warn { outline: 1px dashed var(--fp-ink2); }
-.rows { margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--fp-ink); }
-.rows .label { color: var(--fp-ink2); margin-right: 6px; }
-.rows .item { margin-right: 12px; white-space: nowrap; }
-.rows .item.on { font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; padding: 5px 10px; border-radius: 999px; color: var(--fp-ink); background: var(--fp-tint); border: 1px solid var(--fp-grid); }
+.chip .led { width: 8px; height: 8px; border-radius: 50%; background: var(--fp-ink2); }
+.chip.on { font-weight: 600; background: color-mix(in srgb, var(--fp-ok) 16%, transparent); border-color: color-mix(in srgb, var(--fp-ok) 55%, transparent); }
+.chip.on .led { background: var(--fp-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fp-ok) 25%, transparent); }
+.chip.warn { border: 1px dashed var(--fp-warn); }
+.rows { display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 18px; color: var(--fp-ink); }
+.rows .label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fp-ink2); }
+.rows .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.rows .item { display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; border: 1px solid transparent; background: var(--fp-tint); color: inherit; font: inherit; text-align: left; white-space: nowrap; min-width: 0; }
+.rows button.item { cursor: pointer; transition: background-color .15s, border-color .15s; }
+.rows button.item:hover { border-color: color-mix(in srgb, var(--zc, var(--fp-ink)) 45%, transparent); }
+.rows .item.on { background: color-mix(in srgb, var(--zc, var(--fp-ink)) 16%, transparent); border-color: color-mix(in srgb, var(--zc, var(--fp-ink)) 60%, transparent); }
+.rows .item.sel { box-shadow: inset 0 0 0 1px var(--zc, var(--fp-accent)); border-color: var(--zc, var(--fp-accent)); }
+.zsw { flex: none; width: 6px; align-self: stretch; border-radius: 3px; background: var(--zc, var(--fp-ink2)); opacity: .55; }
+.item.on .zsw, .btn .zsw { opacity: 1; }
+.btn .zsw { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+.item .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.item .st { margin-left: auto; font-size: 12px; color: var(--fp-ink2); }
+.item.on .st { color: var(--fp-ink); }
+.rows .item.tg { min-height: 0; padding: 4px 10px; border-radius: 999px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-.legend { margin-top: 8px; font-size: 12px; color: var(--fp-ink2); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.legend { font-size: 12px; color: var(--fp-ink2); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
 .legend svg { display: inline-block; width: 16px; height: 12px; vertical-align: -2px; margin-right: 4px; }
-.note { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--fp-ink2); }
+.note { font-size: 12px; line-height: 16px; color: var(--fp-ink2); }
 svg.editing { touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 .gridc { fill: transparent; stroke: var(--fp-grid); stroke-width: 1px; }
-.draft { fill: var(--primary-color, #03a9f4); fill-opacity: .32; }
-.drafto { fill: none; stroke: var(--primary-color, #03a9f4); stroke-width: 2.5px; }
-.prev-add { fill: var(--primary-color, #03a9f4); fill-opacity: .18; stroke: var(--primary-color, #03a9f4); stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.draft { fill: var(--edit-c); fill-opacity: .32; }
+.drafto { fill: none; stroke: var(--edit-c); stroke-width: 2.5px; }
+.prev-add { fill: var(--edit-c); fill-opacity: .18; stroke: var(--edit-c); stroke-width: 1.5px; stroke-dasharray: 4 3; }
 .prev-del { fill: var(--fp-surface); fill-opacity: .6; stroke: var(--fp-ink); stroke-width: 1.5px; stroke-dasharray: 2 3; }
-svg.editing .zone { opacity: .55; }
-.actions { margin-top: 10px; display: flex; justify-content: flex-end; }
-.actions:empty { display: none; }
-.editor { margin-top: 10px; font-size: 13px; color: var(--fp-ink); }
-.editor:empty { display: none; }
+svg.editing .zone, svg.editing .sz { opacity: .55; }
+.editor { font-size: 13px; line-height: 18px; color: var(--fp-ink); border: 1px solid var(--fp-grid); border-radius: 12px; padding: 12px; }
 .editor .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.editor .bar + .bar, .editor .msg, .editor .warn, .editor .hint { margin-top: 8px; }
-.btn { font: inherit; font-size: 13px; line-height: 18px; padding: 4px 12px; border-radius: 16px; border: 1px solid var(--fp-grid); background: transparent; color: var(--fp-ink); cursor: pointer; }
-.btn.sel { border-color: var(--primary-color, #03a9f4); box-shadow: inset 0 0 0 1px var(--primary-color, #03a9f4); font-weight: 600; }
-.btn.primary { background: var(--primary-color, #03a9f4); border-color: transparent; color: var(--text-primary-color, #fff); }
-.btn.danger { color: var(--error-color, #db4437); border-color: currentColor; }
+.editor .bar + .bar, .editor .msg, .editor .warn, .editor .hint { margin-top: 10px; }
+.editor .bar.layers { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fp-tint); }
+.layers .btn { min-height: 32px; padding: 5px 12px; border-radius: 9px; border-color: transparent; background: transparent; }
+.layers .btn.sel { background: var(--fp-surface); border-color: var(--fp-grid); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.btn { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 36px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--fp-grid); background: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-ink) 11%, transparent); }
+.btn:focus-visible, .item:focus-visible, .editor input:focus-visible, .editor select:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
+.btn.sel { background: color-mix(in srgb, var(--zc, var(--fp-accent)) 18%, transparent); border-color: var(--zc, var(--fp-accent)); font-weight: 600; }
+.btn.primary { background: var(--fp-accent); border-color: transparent; color: var(--text-primary-color, #fff); }
+.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-accent) 86%, var(--fp-ink)); }
+.btn.danger { background: transparent; color: var(--error-color, #db4437); border-color: color-mix(in srgb, var(--error-color, #db4437) 55%, transparent); }
 .btn:disabled { opacity: .45; cursor: default; }
+.btn ha-icon { --mdc-icon-size: 18px; display: inline-flex; }
 .editor label { color: var(--fp-ink2); display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
-.editor select, .editor input { font: inherit; font-size: 13px; color: var(--fp-ink); background: transparent; border: 1px solid var(--fp-grid); border-radius: 6px; padding: 2px 6px; }
-.editor input { width: 64px; }
+.editor select, .editor input { box-sizing: border-box; min-height: 34px; padding: 5px 8px; border: 1px solid var(--fp-grid); border-radius: 8px; background: var(--fp-surface); color: var(--fp-ink); font: inherit; font-size: 13px; }
+.editor input { width: 72px; }
+.editor input.name { width: 150px; }
+.editor input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--fp-accent); }
 .editor .hint { color: var(--fp-ink2); font-size: 12px; line-height: 16px; }
-.editor .warn { font-size: 12px; line-height: 16px; padding-left: 8px; border-left: 3px solid var(--warning-color, #ffa600); }
+.editor .warn { font-size: 12px; line-height: 16px; padding: 6px 10px; border-radius: 8px; border-left: 3px solid var(--fp-warn); background: color-mix(in srgb, var(--fp-warn) 10%, transparent); }
 .editor .msg { font-size: 12px; line-height: 16px; }
-.editor .msg.error { color: var(--error-color, #db4437); }
-.editor .msg.ok { color: var(--success-color, #43a047); }
-.map { position: relative; }
+.editor .msg.error, .pop .msg.error { color: var(--error-color, #db4437); }
+.editor .msg.ok, .pop .msg.ok { color: var(--fp-ok); }
 svg { touch-action: pan-x pan-y; }
 svg.zoomed { touch-action: none; }
 svg.zoomed:not(.editing) { cursor: grab; }
 svg.panning:not(.editing) { cursor: grabbing; }
-.zoomctl { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
+.zoomctl { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
 .zoomctl:empty { display: none; }
-.zoomctl .btn { font-size: 12px; line-height: 16px; padding: 2px 10px; background: var(--fp-surface); }
-.sz .sf { fill: var(--fp-ink); fill-opacity: 0; }
-.sz .so { fill: none; stroke: var(--fp-ink); stroke-opacity: .85; stroke-width: 1.25px; }
-.sz.occ .sf { fill-opacity: .12; }
-.sz.occ .so { stroke-opacity: 1; stroke-width: 1.5px; }
-.sz .tag { fill: var(--fp-surface); stroke: var(--fp-ink); stroke-opacity: .55; stroke-width: 1px; }
-.sz.occ .tag { fill: var(--fp-ink); stroke-opacity: 1; }
+.zoomctl .btn { min-height: 30px; padding: 4px 12px; background: var(--fp-surface); }
+.sz .sf { fill: var(--zc); fill-opacity: .08; }
+.sz .so { fill: none; stroke: var(--zc); stroke-width: 1.5px; }
+.sz.occ .sf { fill-opacity: .26; }
+.sz.occ .so { stroke-width: 2.5px; }
+.sz .tag { fill: var(--fp-surface); stroke: var(--zc); stroke-width: 1.5px; }
+.sz.occ .tag { fill: var(--fp-ink); }
 svg text.tagt { stroke: none; fill: var(--fp-ink); }
 .sz.occ text.tagt { fill: var(--fp-surface); }
-svg.editing .sz { opacity: .55; }
-.pop { position: absolute; z-index: 2; width: max-content; max-width: min(300px, calc(100% - 8px)); box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: var(--fp-surface); color: var(--fp-ink); border: 1px solid var(--fp-grid); box-shadow: 0 2px 12px rgba(0,0,0,.22); font-size: 13px; line-height: 18px; }
+.pop { position: absolute; z-index: 2; width: max-content; max-width: min(300px, calc(100% - 8px)); box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--fp-surface); color: var(--fp-ink); border: 1px solid var(--fp-grid); box-shadow: 0 4px 16px rgba(0,0,0,.25); font-size: 13px; line-height: 18px; }
 .pop .t { font-weight: 600; }
 .pop .sub, .pop .hint { color: var(--fp-ink2); font-size: 12px; line-height: 16px; }
 .pop .bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
-.pop .btn { padding: 4px 10px; }
 .pop .msg { font-size: 12px; line-height: 16px; margin-top: 6px; }
-.pop .msg.error { color: var(--error-color, #db4437); }
-.pop .msg.ok { color: var(--success-color, #43a047); }
-.actions { gap: 6px; flex-wrap: wrap; }
-.editor input.name { width: 150px; }
-.editor input[type="checkbox"] { width: auto; margin: 0; }
-.form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; align-items: center; margin-top: 4px; }
+.form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 4px; }
 .form .k { color: var(--fp-ink2); }
-.form .v { color: var(--fp-ink); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 26px; }
-.form .sh { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--fp-ink); margin-top: 8px; }
+.form .v { color: var(--fp-ink); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 34px; }
+.form .sh { grid-column: 1 / -1; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fp-ink2); }
 .form .sh:first-child { margin-top: 4px; }
 .form .wide { grid-column: 1 / -1; }
 .editor .form .hint, .editor .bar .hint { margin-top: 0; }
 .panel > .bar { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .btn, .rows button.item { transition: none; } }
 `;
 
 const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
@@ -922,16 +949,19 @@ export class Fp400MapCard extends Base {
 
     _build() {
         this.attachShadow({mode: "open"});
-        this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="header"></div><div class="body">
-<div class="map"><svg xmlns="http://www.w3.org/2000/svg" role="img"><defs>
+        this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="wrap"><div class="top"><div class="header"></div><div class="info"></div><div class="actions"></div></div>
+<div class="layout"><div class="map"><svg xmlns="http://www.w3.org/2000/svg" role="img"><defs>
 <pattern id="${this._uid}-h45" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="12"/></pattern>
 <pattern id="${this._uid}-h135" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(135)"><line class="hatch" x1="0" y1="0" x2="0" y2="12"/></pattern>
-</defs><g class="base"></g><g class="zones"></g><g class="soft"></g><g class="edit"></g><g class="labels"></g><g class="trails"></g><g class="targets"></g></svg>
+<clipPath id="${this._uid}-clip"><rect/></clipPath>
+</defs><g class="base" clip-path="url(#${this._uid}-clip)"></g><g class="zones"></g><g class="soft"></g><g class="edit"></g><g class="labels"></g><g class="trails"></g><g class="targets"></g></svg>
 <div class="zoomctl"></div><div class="pop" hidden></div></div>
-<div class="editor"></div><div class="info"></div><div class="rows"></div><div class="legend"></div><div class="note"></div><div class="actions"></div></div></ha-card>`;
+<div class="side"><div class="rows"></div><div class="editor"></div></div></div>
+<div class="foot"><div class="legend"></div><div class="note"></div></div></div></ha-card>`;
         const $ = (s) => this.shadowRoot.querySelector(s);
         this._el = {header: $(".header"), map: $(".map"), svg: $("svg"), base: $(".base"), zones: $(".zones"), soft: $(".soft"), edit: $(".edit"), labels: $(".labels"), trails: $(".trails"), targets: $(".targets"), zoomctl: $(".zoomctl"), pop: $(".pop"), editor: $(".editor"), info: $(".info"), rows: $(".rows"), legend: $(".legend"), note: $(".note"), actions: $(".actions")};
         this._el.actions.addEventListener("click", (ev) => this._onEditorClick(ev));
+        this._el.rows.addEventListener("click", (ev) => this._onRowClick(ev));
         const svg = this._el.svg;
         svg.addEventListener("pointerdown", (ev) => this._onPointerDown(ev));
         svg.addEventListener("pointermove", (ev) => this._onPointerMove(ev));
@@ -1159,8 +1189,12 @@ export class Fp400MapCard extends Base {
         return this._config.zones[String(id)] || `Zone ${id}`;
     }
 
-    _color(id) {
-        return Number.isInteger(id) && id >= 0 && id < SERIES ? `var(--s${id})` : "var(--s-other)";
+    _color() {
+        return "var(--fp-ink)";
+    }
+
+    _zoneColor(id) {
+        return `var(--s${(((Number(id) || 1) - 1) % SERIES + SERIES) % SERIES})`;
     }
 
     _trackTrails(snap) {
@@ -1195,7 +1229,7 @@ export class Fp400MapCard extends Base {
                 const occ = st.occupied === true;
                 const text = occ && count ? `${name} · ${count}` : name;
                 const title = `${name}: ${st.occupied == null ? "unknown" : occ ? "occupied" : "empty"}${count == null ? "" : `, ${count} counted`}${z.enabled ? "" : " (disabled)"}`;
-                return `<g class="zone${occ ? " occ" : ""}${z.enabled ? "" : " off"}"><title>${esc(title)}</title><path class="zf" d="${z.fill}"/><path class="zo nsl" d="${z.outline}"/><text x="${f1(z.lx + fs * 0.3)}" y="${f1(z.ly + fs * 1.05)}" font-size="${f1(fs * 0.85)}" font-weight="${occ ? 600 : 400}">${esc(text)}</text></g>`;
+                return `<g class="zone${occ ? " occ" : ""}${z.enabled ? "" : " off"}" style="--zc:${this._zoneColor(z.id)}"><title>${esc(title)}</title><path class="zf" d="${z.fill}"/><path class="zo nsl" d="${z.outline}"/><text x="${f1(z.lx + fs * 0.3)}" y="${f1(z.ly + fs * 1.05)}" font-size="${f1(fs * 0.85)}" font-weight="${occ ? 600 : 400}">${esc(text)}</text></g>`;
             })
             .join("");
 
@@ -1214,7 +1248,7 @@ export class Fp400MapCard extends Base {
                 const state = st.occupied == null ? "unknown" : occ ? "occupied" : "empty";
                 const title = `${z.name} (software zone): ${state}${st.count == null ? "" : `, ${st.count} counted`}${occ && st.activity ? `, ${st.activity}` : ""}`;
                 return (
-                    `<g class="sz${occ ? " occ" : ""}"><title>${esc(title)}</title><polygon class="sf" points="${z.pts}"/><polygon class="so nsl" points="${z.pts}"/>` +
+                    `<g class="sz${occ ? " occ" : ""}" style="--zc:${this._zoneColor(z.id)}"><title>${esc(title)}</title><polygon class="sf" points="${z.pts}"/><polygon class="so nsl" points="${z.pts}"/>` +
                     `<rect class="tag nsl" x="${f1(z.cx - tw / 2)}" y="${f1(ty - th / 2)}" width="${f1(tw)}" height="${f1(th)}" rx="${f1(th / 2)}"/>` +
                     `<text class="tagt" x="${f1(z.cx)}" y="${f1(ty)}" font-size="${f1(tfs)}" font-weight="${occ ? 600 : 500}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text></g>`
                 );
@@ -1268,7 +1302,7 @@ export class Fp400MapCard extends Base {
             return;
         }
         const chips = [];
-        if (snap.presence != null) chips.push(`<span class="chip${snap.presence ? " on" : ""}">${snap.presence ? "Occupied" : "Empty"}</span>`);
+        if (snap.presence != null) chips.push(`<span class="chip${snap.presence ? " on" : ""}"><i class="led"></i>${snap.presence ? "Occupied" : "Empty"}</span>`);
         if (snap.humanCount != null) chips.push(`<span class="chip">${snap.humanCount} ${snap.humanCount === 1 ? "person" : "people"}</span>`);
         if (snap.targets) chips.push(`<span class="chip">${snap.targets.length} tracked</span>`);
         if (snap.tracking === "partial") chips.push(`<span class="chip warn" title="The last position report, or its Home Assistant state, was cut short; some targets may be missing">partial report</span>`);
@@ -1276,8 +1310,9 @@ export class Fp400MapCard extends Base {
         if (at && snap.targets) {
             const s = Math.max(0, Math.round((Date.now() - at) / 1000));
             const ago = s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`;
-            chips.push(`<span class="chip${this._isStale(snap) ? " warn" : ""}" title="Time since the last position update">updated ${ago} ago</span>`);
-        }
+            if (this._isStale(snap)) chips.push(`<span class="chip warn" title="Time since the last position update">no update for ${ago}</span>`);
+            this._ago = ago;
+        } else this._ago = null;
         this._set(el.info, chips.join(""));
 
         const rows = [];
@@ -1291,30 +1326,23 @@ export class Fp400MapCard extends Base {
                   .map(Number)
                   .sort((a, b) => a - b);
         if (zoneIds.length) {
+            const editable = this._editorAvailable() && this._layerAvailable("zone");
             const items = zoneIds.map((id) => {
                 const st = snap.zoneState[id] || {};
-                const occ = st.occupied === true;
-                const mark = st.occupied == null ? "?" : occ ? "●" : "○";
-                const state = st.occupied == null ? "unknown" : occ ? "occupied" : "empty";
-                const count = st.count == null ? "" : ` ${st.count}`;
-                const title = `${state}${st.count == null ? "" : `, ${st.count} counted`}`;
-                return `<span class="item${occ ? " on" : ""}" title="${title}">${mark} ${esc(this._zoneName(id))}${count}</span>`;
+                const title = `${st.occupied == null ? "unknown" : st.occupied ? "occupied" : "empty"}${st.count == null ? "" : `, ${st.count} counted`}${editable ? "; click to edit" : ""}`;
+                return this._zoneItem({id, name: this._zoneName(id), occupied: st.occupied, count: st.count, title, action: editable ? "zone" : null, sel: this._edit?.layer === "zone" && this._edit.id === id});
             });
-            rows.push(`<div><span class="label">Zones</span>${items.join("")}</div>`);
+            rows.push(`<div><span class="label">Zones</span><div class="list">${items.join("")}</div></div>`);
         }
         const soft = (snap.softwareZones || []).filter((z) => z.config);
         if (soft.length) {
+            const editable = this._editorAvailable() && this._layerAvailable("software");
             const items = soft.map((z) => {
-                const occ = z.occupied === true;
-                const mark = z.occupied == null ? "?" : occ ? "●" : "○";
-                const state = z.occupied == null ? "unknown" : occ ? "occupied" : "empty";
-                const parts = [esc(z.config.name)];
-                if (z.count != null) parts.push(String(z.count));
-                if (occ && z.activity) parts.push(z.activity);
-                const title = `${state}${z.count == null ? "" : `, ${z.count} counted`}; empty after ${z.config.absence_timeout} s`;
-                return `<span class="item${occ ? " on" : ""}" title="${title}">${mark} ${parts.join(" · ")}</span>`;
+                const state = z.occupied == null ? "unknown" : z.occupied ? "occupied" : "empty";
+                const title = `${state}${z.count == null ? "" : `, ${z.count} counted`}; empty after ${z.config.absence_timeout} s${editable ? "; click to edit" : ""}`;
+                return this._zoneItem({id: z.id, name: z.config.name, occupied: z.occupied, count: z.count, activity: z.activity, title, action: editable ? "soft" : null, sel: this._edit?.layer === "software" && this._edit.id === z.id});
             });
-            rows.push(`<div><span class="label">Software zones</span>${items.join("")}</div>`);
+            rows.push(`<div><span class="label">Software zones</span><div class="list">${items.join("")}</div></div>`);
         }
         if (snap.targets?.length) {
             const items = snap.targets.map((t) => {
@@ -1322,9 +1350,9 @@ export class Fp400MapCard extends Base {
                 if (t.zone) parts.push(esc(this._zoneName(t.zone)));
                 if (t.speed) parts.push(`${t.speed} cm/s`);
                 if (t.leaving) parts.push("leaving");
-                return `<span class="item" title="x ${t.x} cm, y ${t.y} cm"><span class="sw" style="background:${this._color(t.id)}"></span>${parts.join(" · ")}</span>`;
+                return `<span class="item tg" title="x ${t.x} cm, y ${t.y} cm">${parts.join(" · ")}</span>`;
             });
-            rows.push(`<div><span class="label">Targets</span>${items.join("")}</div>`);
+            rows.push(`<div><span class="label">Targets</span><div class="list">${items.join("")}</div></div>`);
         }
         this._set(el.rows, rows.join(""));
 
@@ -1338,7 +1366,29 @@ export class Fp400MapCard extends Base {
         if (this._softGeo?.length) legend.push(`<span>${sw('<rect x="1" y="1" width="14" height="10" fill="none" stroke="currentColor"/><rect x="3" y="4" width="10" height="4" rx="2" fill="currentColor"/>')}software zone</span>`);
         this._set(el.legend, legend.join(""));
 
-        el.note.textContent = `${this._noteText(snap)} Card ${VERSION}.`;
+        const live = this._mode === "mqtt" && this._mqtt && snap.targets;
+        el.note.textContent = `${live ? `Live${this._ago ? `, updated ${this._ago} ago` : ""}.` : this._noteText(snap)} Card ${VERSION}.`;
+        el.note.title = this._noteText(snap);
+    }
+
+    /** One zone in the list: a colour bar, the name and what the sensor says about it; a button when it can be edited. */
+    _zoneItem({id, name, occupied, count, activity, title, action, sel}) {
+        const occ = occupied === true;
+        const state = occupied == null ? "Unknown" : !occ ? "Empty" : [count ? `${count} ${count === 1 ? "person" : "people"}` : "Occupied", activity].filter(Boolean).join(" · ");
+        const tag = action ? "button" : "span";
+        return `<${tag} class="item${occ ? " on" : ""}${sel ? " sel" : ""}" style="--zc:${this._zoneColor(id)}" title="${esc(title)}"${action ? ` data-open="${action}" data-id="${id}"` : ""}><i class="zsw"></i><span class="nm">${esc(name)}</span><span class="st">${esc(state)}</span></${tag}>`;
+    }
+
+    /** A zone in the list opens in the editor. */
+    _onRowClick(ev) {
+        const button = ev.target.closest?.("button[data-open]");
+        if (!button || this._busy) return;
+        if (this._editDirty() && !confirm("Discard the unsaved changes?")) return;
+        const id = Number(button.dataset.id);
+        this._panel = null;
+        this._closePop();
+        if (button.dataset.open === "soft") this._openSoftware(id);
+        else this._openEditor(id);
     }
 
     /** Replace an element's markup only when it changed (the info runs every second; keeps hover tooltips steady). */
@@ -1396,6 +1446,9 @@ export class Fp400MapCard extends Base {
         const vb = this._viewBox();
         if (!el || !vb) return;
         el.svg.setAttribute("viewBox", `${f1(vb.x0)} ${f1(vb.y0)} ${f1(vb.w)} ${f1(vb.h)}`);
+        const fr = this._frame; // the base layer is clipped to it: the svg element can be wider than the frame
+        const clip = el.svg.querySelector("clipPath rect");
+        for (const [k, v] of [["x", fr.x0], ["y", fr.y0], ["width", fr.x1 - fr.x0], ["height", fr.y1 - fr.y0]]) clip.setAttribute(k, f1(v));
         const zoomed = this._zoom() > 1;
         el.svg.classList.toggle("zoomed", zoomed);
         this._set(el.zoomctl, zoomed ? `<button class="btn" data-action="fit-view" title="Show the whole map (or double-click it)">Fit</button>` : "");
@@ -1590,6 +1643,8 @@ export class Fp400MapCard extends Base {
         const svg = this._el?.svg;
         if (!svg) return;
         svg.classList.toggle("editing", Boolean(this._edit));
+        const zoned = this._edit?.layer === "zone" || this._edit?.layer === "software";
+        svg.style.setProperty("--edit-c", zoned ? this._zoneColor(this._edit.id) : "var(--fp-accent)");
         for (const layer of Object.keys(AREAS)) svg.classList.toggle(`editing-${layer}`, this._edit?.layer === layer);
     }
 
@@ -1815,8 +1870,8 @@ export class Fp400MapCard extends Base {
         const writes = this._writesAllowed();
         const buttons = [];
         if (!e && !this._panel) {
-            if (writes) buttons.push(`<button class="btn" data-action="settings">Settings</button>`);
-            if (available) buttons.push(`<button class="btn" data-action="open">Edit zones and areas</button>`);
+            if (writes) buttons.push(`<button class="btn" data-action="settings"><ha-icon icon="mdi:cog-outline"></ha-icon>Settings</button>`);
+            if (available) buttons.push(`<button class="btn primary" data-action="open"><ha-icon icon="mdi:vector-square-edit"></ha-icon>Edit zones and areas</button>`);
         }
         this._set(el.actions, buttons.join(""));
         if (this._panel && writes && !e) return this._set(el.editor, this._panelHtml());
@@ -1841,7 +1896,7 @@ export class Fp400MapCard extends Base {
     _softEditorHtml(e, busy, dis) {
         const chips = this._softZones()
             .filter((z) => z.config)
-            .map((z) => `<button class="btn${z.id === e.id ? " sel" : ""}" data-action="soft-select" data-id="${z.id}"${dis}>${esc(z.config.name)}</button>`);
+            .map((z) => `<button class="btn${z.id === e.id ? " sel" : ""}" data-action="soft-select" data-id="${z.id}" style="--zc:${this._zoneColor(z.id)}"${dis}><i class="zsw"></i>${esc(z.config.name)}</button>`);
         const freeId = this._newSoftId();
         if (e.isNew) chips.push(`<button class="btn sel" disabled>${esc(e.name.trim() || `Zone ${e.id}`)} (new)</button>`);
         else {
@@ -1929,6 +1984,8 @@ export class Fp400MapCard extends Base {
             if (!cells) warns.push("Draw at least one cell: with none, the sensor would ignore the whole room.");
             const cut = this._zones().filter((z) => z.bits.some((b, i) => b && !e.draft[i]));
             if (cut.length) warns.push(`Part of ${cut.map((z) => esc(this._zoneName(z.id))).join(", ")} is outside; the sensor will ignore movement there.`);
+            const hidden = this._hiddenCells(e);
+            if (hidden) warns.push(`${hidden} monitored cell${hidden === 1 ? " lies" : "s lie"} beyond the map and cannot be drawn on. <button class="btn" data-action="trim"${dis}>Remove ${hidden === 1 ? "it" : "them"}</button>`);
         } else {
             const edge = maskBits(this._mqtt.masks.edge);
             let outside = 0;
@@ -1950,11 +2007,16 @@ export class Fp400MapCard extends Base {
         );
     }
 
+    /** Cells of the draft that lie outside the frame, where nobody can tap them. */
+    _hiddenCells(e) {
+        return e.draft.reduce((n, b, i) => n + (b && !this._visible.has(i) ? 1 : 0), 0);
+    }
+
     _zoneEditorHtml(e, busy, dis) {
         const zones = this._zones();
         const name = esc(this._zoneName(e.id));
         const chips = zones.map(
-            (z) => `<button class="btn${z.id === e.id ? " sel" : ""}" data-action="select" data-id="${z.id}"${dis}>${esc(this._zoneName(z.id))}</button>`,
+            (z) => `<button class="btn${z.id === e.id ? " sel" : ""}" data-action="select" data-id="${z.id}" style="--zc:${this._zoneColor(z.id)}"${dis}><i class="zsw"></i>${esc(this._zoneName(z.id))}</button>`,
         );
         const freeId = this._newZoneId();
         if (e.isNew) chips.push(`<button class="btn sel" disabled>${name} (new)</button>`);
@@ -2035,6 +2097,11 @@ export class Fp400MapCard extends Base {
         }
         if (action === "revert") return e.layer === "zone" ? this._openEditor(e.id) : e.layer === "software" ? this._openSoftware(e.id) : this._openLayer(e.layer);
         if (e.layer === "software") return this._onSoftAction(action, button, e, discardOk);
+        if (action === "trim") {
+            e.draft = e.draft.map((b, i) => (this._visible.has(i) ? b : 0));
+            e.message = null;
+            return this._redrawEdit();
+        }
         if (action === "fit" || action === "clear") {
             e.draft = action === "fit" ? roomCells(this._config.room.outline) : new Uint8Array(CELLS);
             e.message = null;

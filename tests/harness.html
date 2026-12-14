@@ -533,7 +533,7 @@ async function softwareScenario(card) {
 
     const drawn = t.root.querySelectorAll(".soft .sz");
     check("The zone is drawn on the map, filled while someone is in it", drawn.length === 1 && drawn[0].classList.contains("occ") && /Desk · 1/.test(drawn[0].textContent), drawn[0]?.textContent);
-    check("…and listed with its count and activity", /Software zones● Desk · 1 · (moving|still)/.test($(".rows").textContent), $(".rows").textContent);
+    check("…and listed with its count and activity", /Software zonesDesk1 person · (moving|still)/.test($(".rows").textContent), $(".rows").textContent);
     check("…and in the legend", /software zone/.test($(".legend").textContent));
     sticky.software_zone_3_config = JSON.stringify({name: "Walkway", x_min: -60, x_max: 40, y_min: 200, y_max: 380, absence_timeout: 3, rotation: 20});
     emitState();
