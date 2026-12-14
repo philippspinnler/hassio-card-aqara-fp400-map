@@ -659,14 +659,19 @@ svg.editing-edge .mon, svg.editing-entry .entry, svg.editing-entry .entry-h, svg
 .chip.on .led { background: var(--fp-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fp-ok) 25%, transparent); }
 .chip.warn { border: 1px dashed var(--fp-warn); }
 .rows { display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 18px; color: var(--fp-ink); }
-.rows .label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fp-ink2); }
+.rows .label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--fp-ink2); }
+.rows .empty { font-size: 12px; line-height: 16px; color: var(--fp-ink2); }
+.tgs { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 4px 10px; align-items: center; }
+.tg { display: contents; }
+.tg .tn { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fp-ink); color: var(--fp-surface); font-size: 11px; font-weight: 600; }
+.tg .st { font-size: 12px; color: var(--fp-ink2); }
 .rows .lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 6px; }
 .rows .lh .label { margin: 0; }
 .btn.small { min-height: 28px; padding: 3px 10px; font-size: 12px; line-height: 18px; border-radius: 8px; }
 .editor .eh { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .editor .eh .zsw { width: 10px; height: 10px; border-radius: 50%; align-self: center; opacity: 1; }
 .rows .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
-.rows .item { display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; border: 1px solid transparent; background: var(--fp-tint); color: inherit; font: inherit; text-align: left; white-space: nowrap; min-width: 0; }
+.rows .item { display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; border: 1px solid transparent; background: var(--fp-tint); color: inherit; font: inherit; text-align: left; white-space: nowrap; min-width: 0; }
 .rows button.item { cursor: pointer; transition: background-color .15s, border-color .15s; }
 .rows button.item:hover { border-color: color-mix(in srgb, var(--zc, var(--fp-ink)) 45%, transparent); }
 .rows .item.on { background: color-mix(in srgb, var(--zc, var(--fp-ink)) 16%, transparent); border-color: color-mix(in srgb, var(--zc, var(--fp-ink)) 60%, transparent); }
@@ -677,7 +682,6 @@ svg.editing-edge .mon, svg.editing-entry .entry, svg.editing-entry .entry-h, svg
 .item .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .item .st { margin-left: auto; font-size: 12px; color: var(--fp-ink2); }
 .item.on .st { color: var(--fp-ink); }
-.rows .item.tg { min-height: 0; padding: 4px 10px; border-radius: 999px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 .legend { font-size: 12px; color: var(--fp-ink2); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
 .legend svg { display: inline-block; width: 16px; height: 12px; vertical-align: -2px; margin-right: 4px; }
@@ -689,14 +693,14 @@ svg.editing { touch-action: none; cursor: crosshair; user-select: none; -webkit-
 .prev-add { fill: var(--edit-c); fill-opacity: .18; stroke: var(--edit-c); stroke-width: 1.5px; stroke-dasharray: 4 3; }
 .prev-del { fill: var(--fp-surface); fill-opacity: .6; stroke: var(--fp-ink); stroke-width: 1.5px; stroke-dasharray: 2 3; }
 svg.editing .zone, svg.editing .sz { opacity: .55; }
-.editor { font-size: 13px; line-height: 18px; color: var(--fp-ink); border: 1px solid var(--fp-grid); border-radius: 12px; padding: 12px; }
+.editor { font-size: 13px; line-height: 18px; color: var(--fp-ink); border-top: 1px solid var(--fp-grid); padding-top: 12px; }
 .editor .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .editor .bar + .bar, .editor .msg, .editor .warn, .editor .hint, .editor .hint + .bar { margin-top: 10px; }
 .editor > .hint:first-child { margin-top: 0; }
-.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background: var(--fp-tint); }
-.tabs .btn { justify-content: center; min-height: 32px; padding: 5px 10px; border-radius: 9px; border-color: transparent; background: transparent; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--fp-tint); }
+.tabs .btn { justify-content: center; min-height: 32px; padding: 5px 10px; border-radius: 7px; border-color: transparent; background: transparent; }
 .tabs .btn.sel { background: var(--fp-surface); border-color: var(--fp-grid); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
-.btn { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 36px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--fp-grid); background: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.btn { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 36px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--fp-grid); background: var(--fp-tint); color: var(--fp-ink); font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color .15s, border-color .15s; }
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fp-ink) 11%, transparent); }
 .btn:focus-visible, .item:focus-visible, .editor input:focus-visible, .editor select:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
 .btn.sel { background: color-mix(in srgb, var(--zc, var(--fp-accent)) 18%, transparent); border-color: var(--zc, var(--fp-accent)); font-weight: 600; }
@@ -738,7 +742,7 @@ svg text.tagt { stroke: none; fill: var(--fp-ink); }
 .form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 4px; }
 .form .k { color: var(--fp-ink2); }
 .form .v { color: var(--fp-ink); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 34px; }
-.form .sh { grid-column: 1 / -1; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fp-ink2); }
+.form .sh { grid-column: 1 / -1; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--fp-ink2); }
 .form .sh:first-child { margin-top: 4px; }
 .form .wide { grid-column: 1 / -1; }
 .editor .form .hint, .editor .bar .hint { margin-top: 0; }
@@ -1234,7 +1238,7 @@ export class Fp400MapCard extends Base {
                 const name = this._zoneName(z.id);
                 const count = st.count ?? null;
                 const occ = st.occupied === true;
-                const text = occ && count ? `${name} · ${count}` : name;
+                const text = name;
                 const title = `${name}: ${st.occupied == null ? "unknown" : occ ? "occupied" : "empty"}${count == null ? "" : `, ${count} counted`}${z.enabled ? "" : " (disabled)"}`;
                 return `<g class="zone${occ ? " occ" : ""}${z.enabled ? "" : " off"}" style="--zc:${this._zoneColor(z.id)}"><title>${esc(title)}</title><path class="zf" d="${z.fill}"/><path class="zo nsl" d="${z.outline}"/><text x="${f1(z.lx + fs * 0.3)}" y="${f1(z.ly + fs * 1.05)}" font-size="${f1(fs * 0.85)}" font-weight="${occ ? 600 : 400}">${esc(text)}</text></g>`;
             })
@@ -1247,7 +1251,7 @@ export class Fp400MapCard extends Base {
             .map((z) => {
                 const st = softState.get(z.id) || {};
                 const occ = st.occupied === true;
-                const text = occ && st.count ? `${z.name} · ${st.count}` : z.name;
+                const text = z.name;
                 const tfs = fs * 0.72;
                 const tw = (text.length * 0.56 + 1.2) * tfs;
                 const th = tfs * 1.6;
@@ -1347,7 +1351,7 @@ export class Fp400MapCard extends Base {
                 return this._zoneItem({id, name: this._zoneName(id), occupied: st.occupied, count: st.count, title, action: editable ? "select" : null, sel: e?.layer === "zone" && e.id === id});
             });
             if (e?.layer === "zone" && e.isNew) items.push(this._zoneItem({id: e.id, name: this._zoneName(e.id), state: "New", title: "Not saved yet", sel: true}));
-            rows.push(`<div>${head("Zones", editable ? "new" : null, this._newZoneId(), `The sensor holds at most ${MAX_ZONES} zones`, "zone")}<div class="list">${items.join("")}</div></div>`);
+            rows.push(`<div>${head("Zones", editable ? "new" : null, this._newZoneId(), `The sensor holds at most ${MAX_ZONES} zones`, "zone")}${items.length ? `<div class="list">${items.join("")}</div>` : `<div class="empty">No zones yet. Draw one and it becomes its own presence sensor.</div>`}</div>`);
         }
         const soft = (snap.softwareZones || []).filter((z) => z.config);
         const softEditable = this._editorAvailable() && this._layerAvailable("software");
@@ -1362,13 +1366,11 @@ export class Fp400MapCard extends Base {
         }
         if (snap.targets?.length) {
             const items = snap.targets.map((t) => {
-                const parts = [`${t.id}`];
-                if (t.zone) parts.push(esc(this._zoneName(t.zone)));
-                if (t.speed) parts.push(`${t.speed} cm/s`);
-                if (t.leaving) parts.push("leaving");
-                return `<span class="item tg" title="x ${t.x} cm, y ${t.y} cm">${parts.join(" · ")}</span>`;
+                const where = t.zone ? esc(this._zoneName(t.zone)) : "No zone";
+                const more = [t.speed ? `${t.speed} cm/s` : "", t.leaving ? "leaving" : ""].filter(Boolean).join(", ");
+                return `<div class="tg" title="x ${t.x} cm, y ${t.y} cm"><span class="tn">${t.id}</span><span>${where}</span><span class="st">${more}</span></div>`;
             });
-            rows.push(`<div><span class="label">Targets</span><div class="list">${items.join("")}</div></div>`);
+            rows.push(`<div><span class="label">Tracked</span><div class="tgs">${items.join("")}</div></div>`);
         }
         this._set(el.rows, rows.join(""));
 
@@ -1390,7 +1392,7 @@ export class Fp400MapCard extends Base {
     /** One zone in the list: a colour bar, the name and what the sensor says about it; a button when it can be edited. */
     _zoneItem({id, name, occupied, count, activity, title, action, sel, state: fixed}) {
         const occ = occupied === true;
-        const state = fixed ? fixed : occupied == null ? "Unknown" : !occ ? "Empty" : [count ? `${count} ${count === 1 ? "person" : "people"}` : "Occupied", activity].filter(Boolean).join(" · ");
+        const state = fixed ? fixed : occupied == null ? "Unknown" : !occ ? "Empty" : [count ? `${count} ${count === 1 ? "person" : "people"}` : "Occupied", activity].filter(Boolean).join(", ");
         const tag = action ? "button" : "span";
         return `<${tag} class="item${occ ? " on" : ""}${sel ? " sel" : ""}" style="--zc:${this._zoneColor(id)}" title="${esc(title)}"${action ? ` data-action="${action}" data-id="${id}"` : ""}><i class="zsw"></i><span class="nm">${esc(name)}</span><span class="st">${esc(state)}</span></${tag}>`;
     }
@@ -1907,7 +1909,7 @@ export class Fp400MapCard extends Base {
         const buttons = [];
         if (!e && !this._panel) {
             if (writes) buttons.push(`<button class="btn" data-action="settings"><ha-icon icon="mdi:cog-outline"></ha-icon>Settings</button>`);
-            if (available) buttons.push(`<button class="btn primary" data-action="open"><ha-icon icon="mdi:vector-square-edit"></ha-icon>Edit zones and areas</button>`);
+            if (available) buttons.push(`<button class="btn" data-action="open"><ha-icon icon="mdi:vector-square-edit"></ha-icon>Edit zones and areas</button>`);
         }
         this._set(el.actions, buttons.join(""));
         const busy = Boolean(this._busy);
@@ -2321,7 +2323,7 @@ export class Fp400MapCard extends Base {
         }
         const t = this._snap?.targets?.find((x) => x.id === p.id);
         const busy = Boolean(this._busy);
-        const zone = t?.zone ? ` · ${esc(this._zoneName(t.zone))}` : "";
+        const zone = t?.zone ? `, in ${esc(this._zoneName(t.zone))}` : "";
         const sub = t ? `At x ${p.x} cm, y ${p.y} cm${zone}` : "No longer reported.";
         const canIgnore = this._layerAvailable("interference");
         const html =
